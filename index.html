@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Colonia Cero</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0e13;--pn:#111921;--ln:#2a3846;--tx:#c9d6df;--mu:#7d8d9a;--ac:#e0a84a;--ok:#5fd08a;--bad:#e5574f;--cy:#4fc3d9;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 "Courier New",ui-monospace,monospace;overflow-x:hidden}
+#app{max-width:960px;margin:0 auto;padding:8px}
+button{font:inherit;background:var(--pn);color:var(--tx);border:1px solid var(--ln);padding:6px 10px;cursor:pointer;border-radius:2px}
+button:hover{border-color:var(--ac)}button:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+button.pri{background:var(--ac);color:#15110a;border-color:var(--ac);font-weight:700}
+#hud{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;align-items:center;background:var(--pn);border:1px solid var(--ln);padding:8px}
+.st i{display:block;height:8px;background:#05080b;border:1px solid var(--ln);margin:3px 0}.st u{display:block;height:100%;background:var(--cy);width:0}
+.st.f u{background:var(--ok)}.st.m u{background:#9b8cff}.st.lo u{background:var(--bad)}
+.st b{font-weight:700}.st span{color:var(--mu)}
+#clock{text-align:right;color:var(--mu)}#clock b{color:var(--tx)}
+#stage{position:relative;margin-top:8px;border:2px solid var(--ln);background:#000}
+canvas{display:block;width:100%;aspect-ratio:5/3;image-rendering:pixelated}
+#vg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 50px #000;opacity:0;transition:opacity .8s}
+#toast{position:absolute;left:8px;right:8px;bottom:8px;background:#05080bdd;border:1px solid var(--ac);padding:6px 10px;opacity:0;transition:opacity .3s;pointer-events:none}
+#bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#map button{text-align:left;font-size:11px;padding:4px 6px;min-height:44px}#map button.cur{border-color:var(--cy);background:#14262e}
+.w{color:var(--ac)}.wl{color:#56677a}
+.hint{color:var(--mu);font-size:12px}
+#bench{position:fixed;inset:0;background:#000c;z-index:20;overflow:auto;padding:max(8px,env(safe-area-inset-top,0px)) 8px 8px}
+#bench[hidden]{display:none}
+.bp{max-width:1100px;margin:0 auto;background:var(--pn);border:1px solid var(--ln);padding:10px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bg{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.bg section{background:#0c1218;border:1px solid var(--ln);padding:8px;min-width:0}
+.bg section:first-child{grid-row:span 2}
+h4{margin:0 0 6px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.sw{width:22px;height:22px;padding:0;border-radius:50%}.sw.on{outline:2px solid #fff}
+svg{width:100%;height:auto;display:block;background:#0a1016}
+.dt{fill:#8a9aa6;cursor:pointer}.dt:hover{fill:var(--ac)}.dt.sel{fill:var(--cy)}.wr{cursor:pointer}
+svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
+.ed{display:flex;border:1px solid var(--ln);background:#05080b;height:230px}
+#gt{margin:0;padding:6px 4px;width:30px;text-align:right;color:var(--mu);font:12px/18px "Courier New",monospace;overflow:hidden;border-right:1px solid var(--ln)}
+#gt span{display:block}#gt .er{background:#4a1a1a;color:#fff}#gt .ac{background:#3a3010;color:var(--ac)}
+#cd{flex:1;background:transparent;color:#d8e4ec;border:0;padding:6px;font:12px/18px "Courier New",monospace;white-space:pre;overflow:auto;resize:none;min-width:0}
+#dg{font-size:12px}#dg div{margin:2px 0}.e{color:var(--bad)}.k{color:var(--ok)}.wn{color:var(--ac)}
+#sr{margin:0;height:170px;overflow:auto;background:#05080b;border:1px solid var(--ln);padding:6px;color:#8fe0a8;white-space:pre-wrap;font-size:12px}
+#below{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#mm{width:200px;aspect-ratio:76/60;flex:none;background:#05080b;border:1px solid var(--ln)}#lore,#fab{position:absolute;inset:0;background:#05080bf2;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}#lore[hidden],#fab[hidden]{display:none}.rr{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0;font-size:12px}.lp{max-width:560px;border:1px solid #6a3f8a;background:#0c1018;padding:14px 16px}.lp h3{margin:0 0 8px;color:#c46bff;letter-spacing:.1em;font-size:14px}.lp p{margin:0 0 12px;font-size:14px;line-height:1.55}.lf button{padding:2px 6px;font-size:11px;margin:0 2px}.lf button.on{border-color:var(--ac);color:var(--ac)}#ll{max-height:190px;overflow:auto;margin-top:6px}.le{margin:3px 0;font-size:12px}@media(max-width:700px){#below{flex-direction:column}#mm{width:100%;max-width:240px}}#suit{position:absolute;left:6px;top:6px;z-index:2;background:#05080bcc;border:1px solid var(--ln);padding:3px 6px;font-size:12px;display:none;pointer-events:none}details{margin-top:8px}#log{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn);padding:6px 8px}#ctl input{width:160px;vertical-align:middle}#ctl button{touch-action:none}
+#stage.crazy canvas{filter:hue-rotate(250deg) saturate(2) contrast(1.15);animation:jit .12s infinite}
+#stage.crazy:before{content:"";position:absolute;inset:0;background:rgba(150,0,100,.3);pointer-events:none;z-index:2}
+@keyframes jit{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(0,0)}}
+#alert{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 clamp(18px,5vw,40px) "Courier New",monospace;color:#ff5ad0;text-shadow:0 0 12px #ff008c,2px 0 #00f0ff,-2px 0 #ff0050;letter-spacing:.15em;opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
+@media(prefers-reduced-motion:reduce){#stage.crazy canvas{animation:none}}
+#stage.stormf:after{content:"";position:absolute;inset:0;background-color:rgba(150,190,255,.14);background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:23px 23px;animation:snow .8s linear infinite;pointer-events:none;z-index:2}
+@keyframes snow{to{background-position:-11px 23px}}
+#stage.stormr:after{content:"";position:absolute;inset:0;background:rgba(90,255,120,.12);animation:rad .35s steps(2) infinite;pointer-events:none;z-index:2}
+@keyframes rad{50%{background:rgba(90,255,120,.22)}}
+@media(prefers-reduced-motion:reduce){#stage.stormf:after,#stage.stormr:after{animation:none}}
+#man{position:fixed;inset:0;background:#000d;z-index:30;overflow:auto;padding:max(8px,env(safe-area-inset-top,0px)) 8px 8px}#man[hidden]{display:none}.mp{max-width:1000px;margin:0 auto;background:var(--pn);border:1px solid var(--ln);padding:10px}.mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.mh input{flex:1;min-width:140px;background:#05080b;color:var(--tx);border:1px solid var(--ln);padding:6px;font:inherit}.mb{display:grid;grid-template-columns:220px 1fr;gap:10px}#mn{display:flex;flex-direction:column;gap:3px;max-height:70vh;overflow:auto}#mn button{text-align:left;font-size:12px;padding:4px 6px}#mn button.on{border-color:var(--ac);color:var(--ac)}#mn .mg{color:var(--mu);font-size:11px;margin-top:6px}#ma{max-height:70vh;overflow:auto;line-height:1.55;padding-right:6px}#ma h3{margin:0 0 6px;color:var(--cy)}#ma table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0}#ma th,#ma td{border:1px solid var(--ln);padding:3px 6px;text-align:left;vertical-align:top}#ma pre{background:#05080b;border:1px solid var(--ln);padding:8px;overflow:auto;font-size:12px}#ma code{color:#9fe8b8}#ma details{margin:8px 0;border:1px solid var(--ln);padding:6px 8px;background:#0c1218}#ma summary{cursor:pointer;color:var(--ac)}@media(max-width:700px){.mb{grid-template-columns:1fr}#mn{max-height:150px;flex-direction:row;flex-wrap:wrap}}
+@media(max-width:820px){.bg{grid-template-columns:1fr}.bg section:first-child{grid-row:auto}#hud{grid-template-columns:1fr 1fr}#map{grid-template-columns:repeat(2,1fr)}}
+#pad{display:none;gap:6px;justify-content:center;margin-bottom:8px}#pad button{width:60px;height:48px;touch-action:none}
+@media(pointer:coarse){#pad{display:flex}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app">
+<header id="hud">
+<div class="st" id="so"><b>OXÍGENO</b> <span id="vo"></span><i><u id="bo"></u></i></div>
+<div class="st f"><b>COMIDA</b> <span id="vf"></span><i><u id="bf"></u></i></div>
+<div class="st m"><b>LOCURA</b> <span id="vm"></span><i><u id="bm"></u></i></div>
+<div id="clock"><b id="ck"></b><br><span id="wv"></span></div>
+</header>
+<div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="alert" role="alert"></div><div id="suit"></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="toast"></div></div>
+<div id="bar">
+<button id="bi" class="pri">Interactuar (E)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
+<button id="bt">Avanzar 30 s</button>
+<button id="br">Reiniciar partida</button>
+<span class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola</span>
+</div>
+<div id="pad"><button data-k="arrowleft">&#9664;</button><button data-k="arrowup">&#9650;</button><button data-k="arrowdown">&#9660;</button><button data-k="arrowright">&#9654;</button></div>
+<div id="invbar" class="hint"></div>
+<div id="below"><canvas id="mm" width="76" height="60" aria-label="Minimapa"></canvas><div id="log"></div></div>
+<details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
+
+<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa, gris = capítulo pendiente. Capítulos 1 a 3 jugables: se desbloquean en orden. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Hay materiales en la superficie y en contenedores de la base. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
+</div>
+
+<div id="man" hidden><div class="mp"><div class="mh"><b>MANUAL DE CAMPO · COLONIA CERO</b><input id="mq" type="search" placeholder="Buscar en el manual..." aria-label="Buscar en el manual"><button id="mx">Cerrar (M)</button></div><div class="mb"><nav id="mn"></nav><article id="ma"></article></div></div></div>
+<div id="bench" hidden><div class="bp">
+<div class="bh"><b id="btl"></b><span><button id="bman">Manual (consejos)</button> <button id="bx">Cerrar</button></span></div>
+<div class="bg">
+<section><h4>Circuito (protoboard + Arduino Uno)</h4>
+<div class="row" id="cl"></div>
+<svg id="sv" viewBox="0 0 520 316" role="img" aria-label="Circuito"></svg>
+<div class="row" id="ctl"></div><p class="hint">Clic en dos puntos para tender un cable del color elegido; clic en un cable para quitarlo. Cada columna 1 a 10 es una tira conectada. Rojo = 5V, negro = GND, verde o ámbar = señal.</p></section>
+<section><h4>Código Arduino (C++)</h4>
+<div class="ed"><pre id="gt"></pre><textarea id="cd" spellcheck="false" aria-label="Código Arduino"></textarea></div>
+<div class="row"><button id="bcp">Copiar</button><button id="bvf">Verificar</button><button id="brs">Restablecer código</button><button id="bsm" class="pri">Probar circuito</button></div>
+<div id="dg"></div></section>
+<section><h4>Monitor serial (9600 baudios)</h4><pre id="sr"></pre></section>
+</div></div></div>
+
+<script>
+const W=320,H=192,T=16,DAY=120,KEY='colonia_cero_v1',FAIL_T=45,CFG={persistRepairs:true};/* persistRepairs:false -> el sabotaje reabre capítulos ya reparados */
+const ROOMS=[
+{n:'1. Bahía de Llegada / Soporte Vital',c:'#4fc3d9',t:'Iluminación y soporte vital'},
+{n:'2. Sala de Control',c:'#9b8cff',t:'Control y comunicaciones locales'},
+{n:'3. Sala de Energía',c:'#e0a84a',t:'Red eléctrica'},
+{n:'4. Laboratorio Ambiental',c:'#5fd08a',t:'Sensores ambientales'},
+{n:'5. Invernadero',c:'#6fbf4a',t:'Cultivos y comida'},
+{n:'6. Taller de Máquinas',c:'#c2703d',t:'Actuadores y motores'},
+{n:'7. Hangar',c:'#8aa0b4',t:'Vehículos'},
+{n:'8. Torre de Comunicaciones',c:'#e57fb0',t:'Enlace con la Tierra'},
+{n:'9. Defensas Perimetrales',c:'#e5574f',t:'Defensas contra insectos'},
+{n:'10. Núcleo del Reactor',c:'#ff9a3c',t:'Reactor'}];
+const CODE0='const int LED_EMERGENCIA = 7;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(LED_EMERGENCIA, INPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_EMERGENCIA, LOW);\n  Serial.println("Lampara: ciclo");\n  delay(500);\n}';
+const $=s=>document.querySelector(s);
+const P=n=>{if(n[0]=='D')return[40+(+n.slice(1)-2)*38,38];if(n=='5V')return[70,118];if(n=='GND')return[110,118];if(n[0]=='A')return[180+(+n[1])*36,118];if(n=='R+')return[60,172];if(n=='R-')return[60,196];return[60+(+n.slice(1)-1)*44,244]};
+const wire=(a,b,k)=>({a,b,pa:P(a),pb:P(b),k});
+const CODES={1:CODE0,2:`const int BOTON = 2;
+const int LED_TX = 13;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BOTON, INPUT);
+  pinMode(LED_TX, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(BOTON) == HIGH) {
+    digitalWrite(LED_TX, HIGH);
+    Serial.println("Enlace con la Tierra establecido");
+  } else {
+    digitalWrite(LED_TX, LOW);
+  }
+  delay(50);
+}`,3:`const int POT = A0;
+const int LED_PWM = 8;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PWM, OUTPUT);
+}
+
+void loop() {
+  int valor = analogRead(POT);
+  int brillo = map(valor, 0, 1023, 0, 1023);
+  analogWrite(LED_PWM, brillo);
+  Serial.print("ADC=");
+  Serial.print(valor);
+  Serial.print(" PWM=");
+  Serial.println(brillo);
+  delay(100);
+}`,4:`const int SENSOR = A1;
+const int ALARMA = 7;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ALARMA, INPUT);
+}
+
+void loop() {
+  int valor = analogRead(SENSOR);
+  int temp = map(valor, 0, 1023, 0, 60);
+  Serial.print("Temp: ");
+  Serial.println(temp);
+  if (temp < 40) {
+    digitalWrite(ALARMA, HIGH);
+  } else {
+    digitalWrite(ALARMA, LOW);
+  }
+  delay(200);
+}`,5:`const int SUELO = A2;
+const int BOMBA = 8;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BOMBA, OUTPUT);
+}
+
+void loop() {
+  int humedad = analogRead(SUELO);
+  Serial.println(humedad);
+  if (humedad > 400) {
+    digitalWrite(BOMBA, HIGH);
+  } else {
+    digitalWrite(BOMBA, LOW);
+  }
+  delay(300);
+}`,6:`#include <Servo.h>
+Servo brazo;
+const int POT = A0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int valor = analogRead(POT);
+  int angulo = map(valor, 0, 1023, 0, 255);
+  brazo.write(angulo);
+  Serial.println(angulo);
+  delay(20);
+}`,7:`const int TRIG = 9;
+const int ECHO = 10;
+const int FRENO = 7;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, OUTPUT);
+  pinMode(FRENO, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long duracion = pulseIn(ECHO, HIGH);
+  int cm = duracion / 29;
+  Serial.println(cm);
+  if (cm > 30) {
+    digitalWrite(FRENO, HIGH);
+  } else {
+    digitalWrite(FRENO, LOW);
+  }
+  delay(100);
+}`,8:`const int TELEGRAFO = 2;
+const int ZUMBADOR = 8;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TELEGRAFO, INPUT);
+}
+
+void loop() {
+  if (digitalRead(TELEGRAFO) == HIGH) {
+    tone(ZUMBADOR, 1000);
+    Serial.println("TX: senal enviada");
+  } else {
+    noTone(ZUMBADOR);
+  }
+  delay(50);
+}`,9:`#include <Servo.h>
+Servo torreta;
+const int PIR = 3;
+const int ALARMA = 7;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(PIR, OUTPUT);
+  pinMode(ALARMA, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(PIR) == LOW) {
+    torreta.write(90);
+    digitalWrite(ALARMA, HIGH);
+    Serial.println("Movimiento detectado");
+  } else {
+    torreta.write(0);
+    digitalWrite(ALARMA, LOW);
+  }
+  delay(100);
+}`,10:`const int SENSOR = A0;
+const int SCRAM = 2;
+const int ALARMA = 7;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(SCRAM, INPUT);
+  pinMode(ALARMA, OUTPUT);
+}
+
+void loop() {
+  int valor = analogRead(SENSOR);
+  int temp = map(valor, 0, 1023, 0, 100);
+  if (temp > 70) {
+    digitalWrite(ALARMA, HIGH);
+    Serial.println("PELIGRO");
+  } else {
+    digitalWrite(ALARMA, LOW);
+  }
+  delay(100);
+}`,11:`const int BOTON = 2;
+const int ELECTRODO = 8;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BOTON, INPUT);
+  pinMode(ELECTRODO, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(BOTON) == HIGH) {
+    analogWrite(ELECTRODO, 255);
+    Serial.println("Arco activo");
+  } else {
+    analogWrite(ELECTRODO, 0);
+  }
+  delay(50);
+}`};
+const WIRES={1:()=>[wire('D5','c3','#e0a84a'),wire('5V','R+','#e5574f')],
+2:()=>[wire('D2','c2','#e0a84a'),wire('5V','R+','#e5574f'),wire('D13','c5','#5fd08a'),wire('c8','R-','#111111')],
+3:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','D4','#e0a84a'),wire('D8','c5','#5fd08a'),wire('c8','R-','#111111')],
+4:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','A0','#e0a84a'),wire('D7','c5','#5fd08a'),wire('c8','R-','#111111')],
+5:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','A0','#e0a84a'),wire('D8','c6','#5fd08a')],
+6:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','A0','#e0a84a'),wire('D10','c5','#5fd08a'),wire('c8','R-','#111111')],
+7:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c4','R-','#111111'),wire('D9','c3','#e0a84a'),wire('D10','c2','#e0a84a'),wire('D7','c5','#5fd08a'),wire('c8','R-','#111111')],
+8:()=>[wire('D2','c2','#e0a84a'),wire('5V','R+','#e5574f'),wire('D8','c5','#5fd08a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')],
+9:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('D3','c3','#e0a84a'),wire('D7','c5','#5fd08a'),wire('c8','R-','#111111')],
+10:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','A0','#e0a84a'),wire('D2','c9','#5fd08a'),wire('D7','c5','#5fd08a'),wire('c8','R-','#111111')],
+11:()=>[wire('D2','c1','#5fd08a'),wire('5V','R+','#e5574f'),wire('D8','c5','#e0a84a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')]};
+const FRESH=n=>({wires:WIRES[n](),res:false,code:CODES[n],swap:false});
+const avail=n=>n==1||S['ch'+(n-1)];
+const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
+function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),ben=false;
+const pl={x:152,y:130,d:'u',t:0,ia:0,mv:0,dust:[]},K={};let ep=null,warnM=0,OUT=false;
+const cv=$('#cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
+const dk=document.createElement('canvas');dk.width=W;dk.height=H;const kx=dk.getContext('2d');
+const night=()=>(S.t%DAY)/DAY>=.5;
+let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,3200)}
+
+/* ---------- HUD ---------- */
+let mapKey='',lgK=null;
+function hud(){
+S.vis[S.room]=1;$('#invbar').textContent='Materiales: '+Object.keys(MN).map(k=>MN[k]+' '+S.mat[k]).join(' · ')+' | Componentes: Resistencia '+S.inv.res+' · LED '+S.inv.led+' · Sensor '+S.inv.sensor+' · Motor '+S.inv.motor+' · Relé '+S.inv.rele;$('#stage').classList.toggle('stormf',!!S.storm&&S.storm.k=='fria');$('#stage').classList.toggle('stormr',!!S.storm&&S.storm.k=='rad');const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
+ const set=(k,v)=>{$('#b'+k).style.width=v+'%';$('#v'+k).textContent=Math.round(v)};
+ set('o',S.ox);set('f',S.food);set('m',S.mad);
+ $('#so').classList.toggle('lo',S.ox<30);
+ $('#ck').textContent='Día '+(Math.floor(S.t/DAY)+1)+' · '+(night()?'Noche':'Día solar')+(S.storm?' · TORMENTA '+(S.storm.k=='rad'?'DE RADIACIÓN':'FRÍA'):'');
+ $('#wv').textContent='Red: '+gridStab()+'% · Energía: '+(S.ch3?'estable':'inestable')+' · Capítulos '+[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]).length+'/10 · Registros '+S.nt.length+'/10 · Muestras '+S.sm+'/8 · Monolitos '+S.pc.filter(x=>/^m\d/.test(x)).length+'/6';logR();
+ $('#vg').style.opacity=S.ox<40?Math.min(1,(40-S.ox)/30):0;
+ if(mapKey!==S.room+'|'+S.ch1+S.ch2+S.ch3){mapKey=S.room+'|'+S.ch1+S.ch2+S.ch3;$('#map').innerHTML=ROOMS.map((r,i)=>{const on=i<10&&!S['ch'+(i+1)]&&avail(i+1);return`<button data-r="${i}" class="${i==S.room?'cur':''}"><span class="${on?'w':'wl'}">&#128295;</span> ${r.n}<br><span class="hint">${i<10?(S['ch'+(i+1)]?'reparado':avail(i+1)?'avería activa':'bloqueado'):'pendiente'}</span></button>`}).join('')}}
+$('#map').onclick=e=>{const b=e.target.closest('button');if(!b)return;OUT=false;S.room=+b.dataset.r;pl.x=152;pl.y=130;hud();save()};
+function tick(){
+ S.t++;if(OUT){S.suit=Math.max(0,S.suit-(night()?.8:.5)-(S.storm?.4:0));if(S.suit<=0)exitOut(1)}else S.suit=Math.min(100,S.suit+6);if(S.ch1)S.ox=Math.min(100,S.ox+1.5);else if(S.t>=FAIL_T){if(S.t==FAIL_T)note('ev','Alarma en soporte vital: el motor del extractor y su filtro se degradan.');if(S.t==FAIL_T)toast('Alarma: el motor del extractor y su filtro se están degradando. El oxígeno empieza a bajar.');S.ox=Math.max(0,S.ox-.15)}
+ S.food=Math.max(0,S.food-.012);
+ S.mad=Math.min(100,S.mad+.05+(night()?.02:0)+(S.ox<30?.06:0)+(OUT?.02:0)+(S.food<=0?.06:0)+(S.storm&&S.storm.k=='rad'?.05:0)-(S.ch3?.015:0));
+ if(S.mad>=80&&!warnM){warnM=1;toast('Tu mente flaquea. Graba un diario para la Tierra antes de perder el control.')}if(S.mad<70)warnM=0;if(S.mad>=100&&!ep)startEp();stormTick();scanNotes();if(nq.length&&!ben&&!ep){const n=nq.shift();showLore(n.title||('Registro perdido · '+n.a),(n.title?'':'<i>Recuperado de los archivos de la base.</i><br><br>')+n.t)}
+ hud();if(S.t%3==0)save()}
+setInterval(tick,1000);
+$('#bt').onclick=()=>{for(let i=0;i<30;i++)tick()};
+$('#br').onclick=()=>{if(confirm('¿Borrar el progreso y reiniciar?')){S=DEF();save();pl.x=152;pl.y=130;hud()}};
+
+/* ---------- Mapa y movimiento ---------- */
+const GP=[[1,2],[1,1],[2,1],[0,1],[0,0],[2,2],[1,3],[2,0],[2,3],[3,2]];
+const nb=(r,dx,dy)=>GP.findIndex(p=>p[0]==GP[r][0]+dx&&p[1]==GP[r][1]+dy);
+const D4=r=>({l:nb(r,-1,0)>=0||r==6,r:nb(r,1,0)>=0,u:nb(r,0,-1)>=0,d:nb(r,0,1)>=0});
+function solids(){if(OUT)return OBS;const r=S.room,d=D4(r),a=[];
+ a.push(d.u?[0,0,192,T]:[0,0,W,T]);if(d.u)a.push([232,0,88,T]);
+ a.push(d.d?[0,H-T,192,T]:[0,H-T,W,T]);if(d.d)a.push([232,H-T,88,T]);
+ a.push([144,16,32,20],[178,16,12,18]);
+ if(d.l)a.push([0,0,T,80],[0,116,T,H-116]);else a.push([0,0,T,H]);
+ if(d.r)a.push([W-T,0,T,80],[W-T,116,T,H-116]);else a.push([W-T,0,T,H]);
+ if(r==1)a.push([48,16,24,20]);if(r==2)a.push([40,16,24,20],[256,16,24,20]);
+ PR[r].forEach(q=>a.push([q[0],q[1],q[2],q[3]]));return a}
+const hit=(a,b)=>a.x<b[0]+b[2]&&a.x+10>b[0]&&a.y<b[1]+b[3]&&a.y+10>b[1];
+function mv(a,b){const n={x:pl.x+a,y:pl.y+b};if(!solids().some(r=>hit(n,r))){pl.x=n.x;pl.y=n.y}}
+function step(dt){pl.sl=Math.max(0,(pl.sl||0)-dt);pl.lock=Math.max(0,(pl.lock||0)-dt);pl.ia=Math.max(0,pl.ia-dt);pl.dust=pl.dust.filter(d=>(d.l-=dt)>0);if(ben||manOpen){pl.mv=0;return}
+ let x=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),y=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);if(ep)[x,y]=epDir(dt);if(pl.lock>0){x=0;y=0}
+ if(x||y){pl.d=x?(x>0?'r':'l'):(y>0?'d':'u')}
+ pl.mv=!!(x||y);if(pl.mv){pl.t+=dt;if(Math.random()<dt*9)pl.dust.push({x:pl.x+4,y:pl.y+9,l:.35})}if(x&&y){x*=.707;y*=.707}const sp=ep?55:(OUT&&S.ch7?95:70);mv(x*sp*dt,0);mv(0,y*sp*dt);
+ if(OUT){crStep(dt);if(pl.x<3&&pl.y>148&&pl.y<192)exitOut();else collect()}else if(pl.x>W-8)go(1,0,T+2,pl.y);else if(pl.x<-2)go(-1,0,W-T-12,pl.y);else if(pl.y<-2)go(0,-1,pl.x,H-T-12);else if(pl.y>H-8)go(0,1,pl.x,T+2)}
+function act(){if(ben||ep)return;pl.ia=.5;if(OUT){actOut();return}const r=S.room,cxp=pl.x+5,cyp=pl.y+5;
+ if(r==1&&Math.hypot(cxp-60,cyp-30)<34){diary();return}
+ if(r==4){const bi=PR[4].findIndex(q=>Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<30);if(bi>=0){harvest(bi);return}}
+ if(r==5){const q=PR[5][0];if(Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<32){craftKnife();return}}
+ {const si=SALV[r];if(si>=0){const q=PR[r][si];if(Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<30){salvage(r);return}}}
+ const dpn=Math.hypot(cxp-184,cyp-28);if(dpn<28&&dpn<Math.hypot(cxp-160,cyp-30)){fixLights(r);return}
+  if(Math.hypot(cxp-160,cyp-30)<36){
+  if(r<10){const n=r+1;
+   if(!avail(n))toast('Bloqueado: repara primero el Capítulo '+(n-1)+'.');
+   else if(!S['ch'+n])openBench(n);
+   else if(r==4&&S.inv.motor>0&&!S.pump){S.inv.motor--;S.pump=1;note('rep','Instalé un motor DC como bomba de riego: los bancales rebrotan el doble de rápido.');toast('Bomba de riego instalada.');hud();save()}
+   else toast(n==3?reinforce():CMSG[n])}
+  S.mad=Math.max(0,S.mad-1);return}
+ toast('Nada que interactuar aquí.')}
+const CMSG={1:'Soporte vital estable. Oxígeno en recuperación.',2:'Telemetría activa. Usa el terminal de diario (izquierda).',4:'El laboratorio monitorea el aire: las tormentas se anuncian antes.',5:'Riego automático en marcha. Con un motor DC puedes instalar además una bomba de refuerzo.',6:'El taller duplica la producción de resistencias y LED.',7:'El rover está operativo: te mueves más rápido en la superficie.',8:'La torre transmite: tus diarios calman más.',9:'Las torretas protegen la esclusa.',10:'El núcleo late estable. La puerta sigue cerrada... por ahora.'};
+const LOGS=['Muestras de suelo: composición ferrosa. Algo en ellas tiene ritmo.','Cielo ocre. Anoche las estrellas estaban en otro sitio.','Reparé la ventilación 3. Dormí mejor, pero soñé con una respiración enorme.','Ecos en los conductos. No es dilatación térmica: responde cuando hablo.','Aún no hay respuesta de la Tierra. Seguiré hablando de todos modos.','Temperatura mínima de -41 °C. Los glifos del muro se movieron un centímetro.','Cuento los días en voz alta para no perderme. Hoy dije un número que no existe.','Si alguien lee esto: no repares nada a la hora en que el filtro canta.'];
+function diary(){if(!S.ch2){toast('Consola de comunicaciones bloqueada: los botones de transmisión no responden. Repárala en la consola central.');return}
+ if(S.t-S.dl<20){toast('Transmisión en curso. Espera unos segundos.');return}
+ S.dl=S.t;S.mad=Math.max(0,S.mad-(S.ch8?35:25));S.ne++;note('diary',LOGS[S.ne%LOGS.length]);hud();save();toast('Diario transmitido a la Tierra. Locura -'+(S.ch8?35:25)+'.')}
+addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
+addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
+$('#bi').onclick=act;
+$('#pad').querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=v=>e=>{e.preventDefault();K[k]=v};b.onpointerdown=on(true);b.onpointerup=on(false);b.onpointerleave=on(false);b.onpointercancel=on(false)});
+cv.onclick=e=>{if(ep||ben||OUT)return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;
+ if(Math.hypot(x-160,y-26)<30||(S.room==1&&Math.hypot(x-60,y-26)<24)){pl.x=Math.hypot(x-160,y-26)<30?152:55;pl.y=42;act()}};
+
+/* ---------- Diseño por sala ---------- */
+const FL=[['#19222b','#1c2630'],['#161b2b','#191f31'],['#1e1d17','#222019'],['#1b2a2a','#1f3030'],['#1f2a18','#232f1a'],['#2a2018','#2f241a'],['#20252b','#242a31'],['#161e26','#1a232c'],['#25221e','#2a2722'],['#241512','#2a1915']];
+const LC=['','','','#bfffe8','#c98bff','#ffb070','#ffffff','#9fd0ff','#ff6a5a','#ff9a3c'];
+const PR=[
+[[30,26,12,28],[46,26,12,28],[246,22,40,28],[250,134,18,20],[270,134,18,20]],
+[[84,50,48,14],[252,50,44,14],[26,134,14,32],[44,134,14,32],[276,134,18,32]],
+[[72,40,40,24],[252,40,36,24],[36,136,26,26],[258,136,26,26]],
+[[70,50,56,14],[250,50,46,14],[36,134,22,28],[262,134,22,28],[100,140,36,22]],
+[[36,48,72,18],[248,48,48,18],[36,140,72,18],[248,140,48,18]],
+[[40,46,56,16],[250,46,44,22],[60,138,34,26],[252,140,40,22]],
+[[26,130,74,40],[250,134,22,22],[274,134,22,22],[34,30,56,26],[250,34,36,24]],
+[[32,26,44,40],[250,24,40,34],[40,138,22,26],[262,140,22,22]],
+[[52,46,26,22],[250,46,26,22],[34,142,56,16],[250,142,46,16]],
+[[34,40,40,24],[250,40,40,24],[48,140,44,22],[250,140,44,22]]];
+const bx=(x,y,w,h,c,l='#ffffff22',d='#00000066')=>{R_(c,x,y,w,h);R_(l,x,y,w,2);R_(d,x,y+h-2,w,2)};
+const crate=q=>{bx(q[0],q[1],q[2],q[3],'#3b3a32');R_('#4d4b3f',q[0]+2,q[1]+3,q[2]-4,2);R_('#25241f',q[0]+2,q[1]+q[3]-5,q[2]-4,2)};
+const blink=(ts,k,on,off)=>((ts/350+k)|0)%2?on:off;
+function dec(r,ts){
+ if(r==0){for(let x=16;x<304;x+=16)R_((x/16|0)%2?'#6b5a1f':'#15191f',x,150,16,4);R_('#2c3a45',16,168,288,4);R_('#4fc3d933',16,176-16,288,1)}
+ else if(r==1){for(let x=48;x<304;x+=32)R_('#1d2440',x,16,2,160);R_('#26304f',16,112,288,2)}
+ else if(r==2){R_('#6b5a1f',16,74,288,2);R_('#6b5a1f',16,122,288,2);for(let x=40;x<300;x+=40)R_('#2c2a1a',x,76,10,46)}
+ else if(r==3){for(let x=16;x<304;x+=32)R_('#254646',x,16,1,160);for(let y=16;y<176;y+=32)R_('#254646',16,y,288,1)}
+ else if(r==4){R_('#3d3526',16,88,288,32);for(let y=16;y<176;y+=4)for(let x=16;x<304;x+=4){const k=(x*7+y*13)%11;if(k==0)R_('#35552a',x,y,2,2);else if(k==1)R_('#4a3a22',x,y,2,2)}}
+ else if(r==5){for(let y=16;y<176;y+=16)for(let x=16;x<304;x+=16){R_('#4a3a2a',x+3,y+3,2,2);R_('#4a3a2a',x+11,y+11,2,2)}R_('#15110d',196,96,34,12)}
+ else if(r==6){for(let x=24;x<300;x+=24)R_('#8a7a1f',x,96,12,3);R_('#8a7a1f',16,124,288,2);R_('#8a7a1f',16,72,288,2)}
+ else if(r==7){cx.strokeStyle='#1d3a4d';cx.lineWidth=1;for(const d of[30,55,80]){cx.beginPath();cx.arc(160,100,d,0,6.3);cx.stroke()}}
+ else if(r==8){for(let y=16;y<176;y+=8){R_(y%16?'#7a2a24':'#1a1614',16,y,6,8);R_(y%16?'#7a2a24':'#1a1614',298,y,6,8)}R_('#1a1614',60,100,2,24);R_('#1a1614',240,70,30,2)}
+ else{const c='rgba(255,120,40,'+(.25+.15*Math.sin(ts/400)).toFixed(2)+')';R_(c,40,100,60,2);R_(c,100,102,2,38);R_(c,200,60,2,50);R_(c,200,112,80,2);R_(c,150,70,2,30)}}
+const PD=[
+ts=>{const p=PR[0];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#4e6b7a');R_('#9fb8c4',x+2,y,w-4,3);R_('#4fc3d9',x+2,y+13,w-4,3);R_('#2e4552',x+w-3,y+3,2,h-6)}
+ const[x,y,w,h]=p[2];bx(x,y,w,h,'#2f3d49');for(let k=0;k<4;k++){R_('#4fc3d9',x+4+k*11,y+4,6,h-8);R_('#0a0e13',x+6+k*11,y+6,2,h-12)}R_('#e5574f',x+2,y+h-5,3,3);crate(p[3]);crate(p[4])},
+ts=>{const p=PR[1];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#2e3a4a');for(let k=0;k<2;k++){R_('#05080b',x+6+k*22,y-8,16,10);R_(S.ch2?'#4fc3d9':'#10202a',x+8+k*22,y-6,12,6)}R_('#1a2028',x+w/2-5,y+h,10,8)}
+ for(let i=2;i<5;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#252c38');for(let k=0;k<5;k++)R_(blink(ts,k+i,'#5fd08a','#1f3a2a'),x+3,y+4+k*6,3,2),R_('#0a0e13',x+8,y+4+k*6,w-11,2)}},
+ts=>{const p=PR[2];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#33353a');R_('#0a0e13',x+6,y+6,w-12,h-12);R_(S.ch3?'#e0a84a':'rgba(224,168,74,'+(Math.random()*.9+.1).toFixed(2)+')',x+8,y+8,w-16,h-16);for(let k=0;k<4;k++)R_('#555',x+4+k*8,y+h-4,5,2)}
+ for(let i=2;i<4;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#2b2f36');for(let k=0;k<4;k++)R_('#b87333',x+4,y+4+k*5,w-8,3);R_('#e5574f',x+w-6,y+3,3,3)}},
+ts=>{const p=PR[3];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#9fb0b8','#ffffff66');R_('#5fd08a',x+6,y-6,5,7);R_('#4fc3d9',x+20,y-8,5,9);R_('#e5574f',x+36,y-5,5,6);R_('#cfe',x+44,y-9,3,10)}
+ for(let i=2;i<4;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#12302e','#4fe0b044');const lv=(Math.sin(ts/600+i)*2|0);R_('#3fbf8a',x+3,y+8+lv,w-6,h-12-lv);R_('#9fffd8',x+5+((ts/200+i)%8|0),y+h-8,2,2)}
+ const[x,y,w,h]=p[4];bx(x,y,w,h,'#3a4a52');R_('#0a1418',x+4,y+4,w-8,10);R_('#4fe0b0',x+6,y+6,w-12,6)},
+ts=>{const p=PR[4],K=[['#d6c25a','#a8962e'],['#4fae4a','#2f6b2a'],['#4fae4a','#d9503f'],['#4fae4a','#c46bff']];p.forEach((q,i)=>{const[x,y,w,h]=q;bx(x,y,w,h,'#4a3524','#6a4c34','#00000066');R_('#2a1d12',x+2,y+h-6,w-4,3);const t=K[i];for(let k=0;k<w/12|0;k++){const px=x+5+k*12,sw=Math.sin(ts/500+k+i)*1.5|0;if(S.t-S.hv[i]<((S.pump||S.ch5)?30:60)){R_('#2f6b2a',px,y+2,2,4);continue}R_('#2f6b2a',px,y-6,2,10);R_(t[0],px-2+sw,y-9,4,4);R_(t[0],px+2+sw,y-5,4,3);R_(t[1],px+sw,y-12,3,3)}})},
+ts=>{const p=PR[5];let[x,y,w,h]=p[0];bx(x,y,w,h,'#4a3a2a');R_('#888',x+6,y-5,6,7);R_('#c2703d',x+24,y-4,10,5);R_('#9aa',x+40,y-6,3,8);
+ [x,y,w,h]=p[1];bx(x,y,w,h,'#444b52');R_('#222',x+4,y+4,w-8,6);R_('#e0a84a',x+w-8,y+h-8,4,4);R_('#999',x+8,y+10,4,8);
+ [x,y,w,h]=p[2];bx(x,y,w,h,'#444b52');const pst=Math.abs(Math.sin(ts/500))*6|0;R_('#999',x+14,y-6+pst,6,10);R_('#c2703d',x+6,y+h-8,w-12,4);
+ [x,y,w,h]=p[3];bx(x,y,w,h,'#3a3024');for(let k=0;k<5;k++){R_('#aab',x+4+k*7,y+4,2,h-8);R_(k%2?'#c2703d':'#888',x+3+k*7,y+4,4,3)}},
+ts=>{const p=PR[6];let[x,y,w,h]=p[0];bx(x,y,w,h,'#59656e');R_('#2c363d',x+4,y+4,w-8,8);R_('#4fc3d9',x+w-24,y+6,16,10);for(const wx of[x+8,x+w-22]){R_('#111',wx,y+h-6,14,8);R_('#444',wx+3,y+h-4,8,4)}R_('#e0a84a',x+6,y+h-12,10,3);
+ crate(p[1]);crate(p[2]);[x,y,w,h]=p[3];bx(x,y,w,h,'#3a4650');for(let k=0;k<3;k++){R_('#c2703d',x+4+k*18,y+4,14,8);R_('#8aa0b4',x+4+k*18,y+15,14,6)}
+ [x,y,w,h]=p[4];bx(x,y,w,h,'#4a3a2a');R_('#e5574f',x+4,y+4,10,16);R_('#e0a84a',x+20,y+4,10,16)},
+ts=>{const p=PR[7];let[x,y,w,h]=p[0];bx(x,y,w,6,'#33424f');R_('#555',x+20,y+6,4,h-6);cx.fillStyle='#8aa0b4';cx.beginPath();cx.arc(x+22,y+18,18,0,6.3);cx.fill();cx.fillStyle='#5b6b78';cx.beginPath();cx.arc(x+22,y+18,11,0,6.3);cx.fill();R_('#c8d0d8',x+21,y+6,2,12);R_(blink(ts,0,'#e5574f','#4a1a1a'),x+20,y+17,4,4);
+ [x,y,w,h]=p[1];bx(x,y,w,h,'#252c38');for(let k=0;k<5;k++){R_(blink(ts,k,'#e57fb0','#3a1f2c'),x+4,y+4+k*6,3,2);R_('#0a0e13',x+10,y+4+k*6,w-14,3)}
+ [x,y,w,h]=p[2];bx(x,y,w,h,'#444b52');R_('#aab',x+10,y-14,2,16);R_(blink(ts,1,'#e5574f','#4a1a1a'),x+9,y-16,4,3);
+ crate(p[3])},
+ts=>{const p=PR[8];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#3b3f35');R_('#222',x+9,y-8,8,16);R_('#e5574f',x+11,y-8,4,3);R_('#555',x+3,y+h-8,w-6,4)}
+ for(let i=2;i<4;i++){const[x,y,w,h]=p[i];for(let k=0;k<(w/8|0);k++)for(let j=0;j<2;j++)R_(j?'#6a5a3a':'#7a6a45',x+k*8+(j?4:0),y+j*8,8,8),R_('#00000044',x+k*8+(j?4:0),y+j*8+6,8,2)}},
+ts=>{const p=PR[9];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#3a2a22');const g=.6+.4*Math.sin(ts/300+i);R_('rgba(255,154,60,'+g.toFixed(2)+')',x+5,y+5,w-10,h-10);R_('#ffd08a',x+w/2-2,y+8,4,h-16)}
+ for(let i=2;i<4;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#4a3a30');for(let k=0;k<4;k++)R_('#ff6a2a',x+4+k*10,y+h/2-2,6,4);R_('#222',x,y+h,w,0)}}];
+/* ---------- Materiales, fabricador, luces y tormentas ---------- */
+let fabOpen=false;
+const MN={metal:'Metal',cobre:'Cobre',iman:'Imán',carbon:'Carbono',silicio:'Silicio'};
+const REC=[
+{id:'res',n:'Resistencia 220 Ω',c:{carbon:1,cobre:1},k:()=>1},
+{id:'led',n:'LED',c:{silicio:1,cobre:1},k:()=>1},
+{id:'sensor',n:'Sensor ambiental',c:{silicio:1,metal:1,cobre:1},k:()=>S.ch2,kh:'repara el Capítulo 2'},
+{id:'motor',n:'Motor DC',c:{cobre:2,iman:1,metal:1},k:()=>S.ch3,kh:'repara el Capítulo 3'},
+{id:'rele',n:'Relé de protección',c:{iman:1,cobre:1,metal:1},k:()=>S.ch3,kh:'repara el Capítulo 3'}];
+const gridStab=()=>Math.min(100,S.lights.filter(Boolean).length*6+(S.ch3?25:0)+(S.ch2?5:0)+(S.ch1?5:0)+S.shield*5);
+const SALV=[3,3,2,4,-1,3,1,3,3,2],LOOT=[['metal'],['cobre','silicio'],['cobre','iman'],['silicio','carbon'],[],['metal','iman'],['metal','carbon'],['cobre','silicio'],['metal','carbon'],['iman','cobre']];
+const rn_=r=>ROOMS[r].n.replace(/^\d+\. /,'');
+function salvage(r){const w=S.t-(S.sv[r]===undefined?-999:S.sv[r]);if(w<240){toast('Ya registraste este contenedor. Vuelve más tarde ('+(240-w)+' s).');return}S.sv[r]=S.t;
+ const L=LOOT[r],got={};for(let i=0;i<1+(Math.random()<.5?1:0);i++){const t=L[Math.random()*L.length|0];got[t]=(got[t]||0)+1;S.mat[t]++}
+ toast('Chatarra recuperada: '+Object.keys(got).map(k=>'+'+got[k]+' '+MN[k]).join(', ')+'.');hud();save()}
+function fixLights(r){if(S.lights[r]){toast('Las luces de esta sala funcionan. Red: '+gridStab()+'%.');return}
+ if(S.inv.res<1||S.inv.led<1){toast('Faltan componentes: 1 resistencia y 1 LED (fabrícalos con F).');return}
+ S.inv.res--;S.inv.led--;S.lights[r]=true;S.mad=Math.max(0,S.mad-1);note('rep','Luces reparadas en '+rn_(r)+'. Red estable al '+gridStab()+'%.');toast('Luces restauradas. Red: '+gridStab()+'%.');hud();save()}
+function reinforce(){if(S.inv.rele>0&&S.shield<3){S.inv.rele--;S.shield++;note('rep','Reforcé la red con un relé de protección ('+S.shield+'/3). Las tormentas dañarán menos.');hud();save();return'Relé instalado: red reforzada ('+S.shield+'/3).'}
+ return'Red eléctrica estable (refuerzos '+S.shield+'/3). Con un relé fabricado puedes reforzarla contra tormentas.'}
+function startStorm(){const k=S.nk,rad=k=='rad';S.storm={k,end:S.t+(rad?45:55)};
+ const p=Math.max(.05,.7*(1-gridStab()/115))*(rad?1:.7)*(1-.15*S.shield),br=[];
+ S.lights.forEach((on,i)=>{if(on&&Math.random()<p){S.lights[i]=false;br.push(rn_(i))}});
+ const nm=rad?'de radiación':'fría';note('ev','Tormenta '+nm+'. '+(br.length?'Se dañaron las luces de: '+br.join(', ')+'.':'La red aguantó sin daños.'));
+ toast('Tormenta '+nm+'.'+(br.length?' Luces dañadas: '+br.length+'.':' La red resiste.')+(OUT?(rad?' Criaturas por todas partes.':' El traje se enfría más rápido.'):''));hud();save()}
+function endStorm(){S.storm=null;S.ns=S.t+140+(Math.random()*100|0);S.nk=Math.random()<.5?'fria':'rad';S.swn=0;toast('La tormenta amainó.');hud();save()}
+function stormTick(){if(S.storm){if(S.t>=S.storm.end)endStorm();return}
+ const lead=(S.inv.sensor>0?30:0)+(S.pc.includes('m2')?20:0)+(S.ch4?20:0);
+ if(lead&&!S.swn&&S.t>=S.ns-lead&&S.t<S.ns){S.swn=1;toast('Alerta: tormenta '+(S.nk=='rad'?'de radiación':'fría')+' en '+(S.ns-S.t)+' s. Protege la red.')}
+ if(S.t>=S.ns)startStorm()}
+function openFab(){if(ben||ep)return;fabOpen=true;ben=true;Object.keys(K).forEach(k=>K[k]=false);$('#fab').hidden=false;renderFab()}
+function closeFab(){fabOpen=false;ben=false;$('#fab').hidden=true}
+function renderFab(){$('#fm').innerHTML='Materiales: '+Object.keys(MN).map(k=>MN[k]+' '+S.mat[k]).join(' · ')+'<br><span class="hint">Consíguelos en la superficie, en contenedores de la base (destello amarillo) y de criaturas.</span>';
+ $('#fr').innerHTML=REC.map(r=>{const ok=r.k(),cost=Object.keys(r.c).map(k=>r.c[k]+' '+MN[k]).join(' + '),can=ok&&Object.keys(r.c).every(k=>S.mat[k]>=r.c[k]);
+  return`<div class="rr"><span><b>${r.n}</b> (${S.inv[r.id]}) · ${ok?cost:'Conocimiento: '+r.kh}</span><button data-r="${r.id}" ${can?'':'disabled'}>Fabricar</button></div>`}).join('')}
+function craft(id){const r=REC.find(x=>x.id==id);if(!r||!r.k()||!Object.keys(r.c).every(k=>S.mat[k]>=r.c[k]))return;Object.keys(r.c).forEach(k=>S.mat[k]-=r.c[k]);S.inv[id]+=(S.ch6&&(id=='res'||id=='led'))?2:1;
+ if(!S.pc.includes('cf_'+id)){S.pc.push('cf_'+id);note('find','Fabricaste por primera vez: '+r.n+'. Recordaste el procedimiento como si lo hubieras hecho mil veces.')}toast(r.n+' fabricado.');hud();renderFab();save()}
+$('#fr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)craft(b.dataset.r)};
+$('#fx').onclick=closeFab;$('#bf2').onclick=openFab;
+/* ---------- Registros perdidos, cuchillo y criaturas ---------- */
+let nq=[],CR=[],crT=3;
+const NOTES=[
+{id:'n1',a:'Ing. Valdés · Mantenimiento',h:'Repara el Capítulo 1 (Bahía).',c:()=>S.ch1,t:'Cambié el filtro del extractor por quinta vez este mes. El equipo cree que es humedad; la humedad no tiene ritmo. Mañana subo al monolito con Ana a medirlo. Si no vuelvo antes del cambio de turno, el repuesto está en la taquilla 4.'},
+{id:'n2',a:'Dra. Ríos · Comunicaciones',h:'Repara el Capítulo 2 (Sala de Control).',c:()=>S.ch2,t:'La Tierra dejó de responder en nuestro cuarto mes. El protocolo dice que sigamos transmitiendo. Nadie ha dicho en voz alta que quizá nunca estuvo escuchando.'},
+{id:'n3',a:'Cmdte. Ibarra · Orden 14',h:'Repara el Capítulo 3 (Sala de Energía).',c:()=>S.ch3,t:'Perdimos a dos en la llanura roja. No hubo cuerpos: solo sus trajes, de pie, mirando al este. Prohíbo las salidas. Que conste que nadie les ordenó caminar.'},
+{id:'n4',a:'Lista de tripulación',h:'Lee 3 monolitos en la superficie.',c:()=>S.pc.filter(x=>/^m\d/.test(x)).length>=3,t:'Tripulación original: once. Hoy figuran como «ausentes» diez. Ninguno consta como fallecido. En la columna de causa alguien escribió, siempre con la misma letra: «escuchó».'},
+{id:'n5',a:'Dr. Osei · Laboratorio',h:'Recoge 4 muestras de cristal.',c:()=>S.sm>=4,t:'Los cristales no almacenan energía: almacenan intervalos. Al hacerlos vibrar repiten siempre siete pulsos. Es la cadencia de la ventilación, la de los glifos y la de mi propio pulso. Empiezo a pensar que me están ajustando.'},
+{id:'n6',a:'Téc. Lamas · Invernadero',h:'Cosecha en el Invernadero.',c:()=>S.pc.includes('hv'),t:'Las plantas crecen hacia el este incluso bajo luz artificial. Ayer vi dos arbustos inclinados hacia la esclusa. No es fototropismo. Es atención.'},
+{id:'n7',a:'Ing. Valdés · Hangar (último registro)',h:'Repara el Capítulo 7 (Hangar).',c:()=>S.ch7,t:'Revisé el manifiesto: el hangar solo tiene rovers. No existe módulo de ascenso. No hay nave de retorno, nunca la hubo. En el documento de misión la casilla «Regreso» está tachada con tinta muy antigua.'},
+{id:'n8',a:'Transmisión descifrada · Tierra',h:'Repara el Capítulo 8 (Torre de Comunicaciones).',c:()=>S.ch8,t:'«Misión Cero confirmada. Trayectoria de solo ida. Gracias por mantener la luz encendida. No intentéis volver.» Sí escuchaban. Siempre escucharon. La misión nunca tuvo retorno y la Tierra lo supo desde el primer día.'},
+{id:'n9',a:'Cmdte. Ibarra · Orden 31',h:'Repara el Capítulo 9 (Defensas Perimetrales).',c:()=>S.ch9,t:'Las defensas no apuntan hacia afuera: apuntan hacia el reactor. Las criaturas no vienen de la llanura, vienen de la puerta. Mientras el pulso de la base sea humano y constante, la puerta no se abre y los Primordiales no son llamados de vuelta. Los demás ya cruzaron para sostenerla desde dentro.'},
+{id:'n10',a:'Protocolo Cero · Último párrafo',h:'Repara el Capítulo 10 (Núcleo del Reactor).',c:()=>S.ch10,t:'La colonia fue diseñada para fallar y ser reparada, eternamente, por una sola persona: una voz basta para mantener el ritmo que mantiene la puerta cerrada. Tú no eras el único superviviente. Eras el único elegido para quedarte. Gracias por seguir despierto.'}];
+function scanNotes(){for(const n of NOTES)if(!S.nt.includes(n.id)&&n.c()){S.nt.push(n.id);note('lost',n.a+': '+n.t);nq.push(n)}}
+function craftKnife(){if(S.ch11){toast('Ya tienes el cuchillo electro-térmico. Úsalo con E en la superficie.');return}
+ if(!S.ch3||S.sm<2){toast('Necesitas energía estable (Capítulo 3) y 2 muestras de cristal para el núcleo de la hoja.');return}openBench(11)}
+function attack(){pl.sl=.25;const i=CR.findIndex(c=>Math.hypot(pl.x+5-(c.x+5),pl.y+5-(c.y+4))<28);if(i<0)return false;CR.splice(i,1);S.kills=(S.kills||0)+1;
+ if(!S.pc.includes('kill')){S.pc.push('kill');note('find','Primera criatura abatida. Al morir se deshizo en polvo con forma de glifos.')}{const dr=S.pc.includes('m3')?['silicio','iman','metal']:['metal','carbon'],t=dr[Math.random()*dr.length|0];S.mat[t]++;toast('Criatura abatida ('+S.kills+'). Dejó: +1 '+MN[t]+'.');hud()}return true}
+function crStep(dt){if(!night()&&!(S.storm&&S.storm.k=='rad')){CR=[];return}
+ if(S.ch9)CR=CR.filter(c=>c.x>80);crT-=dt;if(crT<=0&&CR.length<3){crT=6;const a=Math.random()*6.283,d=130+Math.random()*50,x=Math.max(20,Math.min(WW-30,pl.x+Math.cos(a)*d)),y=Math.max(20,Math.min(WH-30,pl.y+Math.sin(a)*d));if(!OBS.some(o=>hit({x,y},o)))CR.push({x,y,cd:0,ph:Math.random()*6})}
+ for(const c of CR){c.cd=Math.max(0,c.cd-dt);const dx=pl.x-c.x,dy=pl.y-c.y,dd=Math.hypot(dx,dy)||1;
+  if(dd<150){const sp=26*dt,nx=c.x+dx/dd*sp,ny=c.y+dy/dd*sp;if(!OBS.some(o=>hit({x:nx,y:c.y},o)))c.x=nx;if(!OBS.some(o=>hit({x:c.x,y:ny},o)))c.y=ny}
+  if(dd<10&&c.cd<=0){c.cd=1.3;S.suit=Math.max(0,S.suit-(S.ch9?5:10));S.mad=Math.min(100,S.mad+2);toast('Una criatura te muerde: traje -'+(S.ch9?5:10)+', locura +2.'+(S.ch11?'':' Necesitas un arma.'));hud()}}}
+/* ---------- Bitácora, lore y cosecha ---------- */
+let loreOpen=false,logF='all';
+const REPN={4:'Capítulo 4 reparado: sensor de temperatura del laboratorio. La lectura no baja de siete ciclos por minuto, ni con el sensor desconectado.',5:'Capítulo 5 reparado: riego automático. Las plantas giraron hacia el este antes de que la bomba arrancara.',6:'Capítulo 6 reparado: brazo del taller. El servo se detenía en ángulos que nadie programó, siempre hacia la esclusa.',7:'Capítulo 7 reparado: sensor del hangar. Midió una pared a 2 cm donde no hay pared.',8:'Capítulo 8 reparado: telégrafo de la torre. Alguien respondió en la misma clave, con tres pulsos de retraso.',9:'Capítulo 9 reparado: detector de movimiento. Las torretas apuntan al reactor, no al exterior.',10:'Capítulo 10 reparado: control del núcleo. El SCRAM funcionó, pero el reactor siguió latiendo siete pulsos.',11:'Fabricaste un cuchillo electro-térmico con un núcleo de cristal. La hoja canta en la misma nota que los monolitos.',1:'Capítulo 1 reparado: extractor de aire y piloto de emergencia. El filtro estaba corroído en horas, como si aquí el tiempo corriera distinto.',2:'Capítulo 2 reparado: consola de comunicaciones. Al reiniciarse, el ruido de fondo sonaba como una respiración lenta.',3:'Capítulo 3 reparado: regulador de energía. Los picos de tensión eran rítmicos, como un latido.'};
+const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f']};
+function note(k,t){S.log.push({d:Math.floor(S.t/DAY)+1,k,t});if(S.log.length>80)S.log=S.log.slice(-80);S.lc=(S.lc||0)+1}
+function logR(){const key=S.lc+'|'+logF;if(key===lgK)return;lgK=key;
+ const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['lost','Registros'],['ev','Eventos']];
+ const L=S.log.map(x=>typeof x=='string'?{d:'?',k:'diary',t:x}:x).filter(x=>logF=='all'||x.k==logF).slice().reverse();
+ $('#log').innerHTML='<b>Bitácora</b> <span class="hint">· Registros perdidos '+S.nt.length+'/10</span> <span class="lf">'+fb.map(f=>`<button data-f="${f[0]}"${f[0]==logF?' class="on"':''}>${f[1]}</button>`).join('')+'</span><div id="ll">'+(L.length?L.map(x=>{const t=LT[x.k]||LT.ev;return`<div class="le"><span style="color:${t[1]}">[${t[0]}]</span> <span class="hint">Día ${x.d}</span> ${x.t}</div>`}).join(''):'<span class="hint">Sin entradas.</span>')+(logF=='lost'?NOTES.filter(n=>!S.nt.includes(n.id)).map(n=>'<div class="le hint">[BLOQUEADO] '+n.h+'</div>').join(''):'')+'</div>'}
+$('#log').onclick=e=>{const b=e.target.closest('button');if(b){logF=b.dataset.f;lgK=null;logR()}};
+function showLore(t,x,cb){$('#lt').textContent=t;$('#lx').innerHTML=x;$('#lore').hidden=false;loreOpen=true;ben=true;Object.keys(K).forEach(k=>K[k]=false);$('#lb').onclick=()=>{closeLore();if(cb)cb()};$('#lb').focus()}
+function closeLore(){$('#lore').hidden=true;loreOpen=false;ben=false}
+function harvest(i){const w=S.t-S.hv[i];const cd=(S.pump||S.ch5)?30:60;if(w<cd){toast('El bancal sigue creciendo ('+(cd-w)+' s).');return}S.hv[i]=S.t;S.food=Math.min(100,S.food+20);S.mad=Math.max(0,S.mad-1);
+ if(!S.pc.includes('hv')){S.pc.push('hv');note('find','Primera cosecha en el Invernadero: las plantas crecen bien, demasiado bien, todas inclinadas hacia la pared este.')}toast('Cosecha: +20 de comida.');hud();save()}
+/* ---------- Navegación, planeta y minimapa ---------- */
+function go(dx,dy,px,py){const n=nb(S.room,dx,dy);if(n<0){if(S.room==6&&dx==-1)enterOut();return}S.room=n;pl.x=px;pl.y=py;hud();save()}
+function enterOut(){if(S.suit<30){toast('El traje necesita oxígeno (más de 30%). Espera a que se recargue.');pl.x=36;pl.d='r';pl.lock=.4;return}OUT=true;pl.x=36;pl.y=160;pl.d='r';pl.lock=.4;if(!S.pc.includes('out')){S.pc.push('out');note('find','Primera salida a la superficie: el suelo tiene líneas demasiado rectas para ser naturales.')}toast('Superficie. El traje consume oxígeno: vuelve a la esclusa antes de que se agote.');hud()}
+function exitOut(f){OUT=false;CR=[];S.room=6;pl.x=36;pl.y=100;pl.d='r';pl.lock=.4;if(f){S.mad=Math.min(100,S.mad+8);S.suit=20;toast('Evacuación de emergencia: el traje se quedó sin oxígeno. Locura +8.')}else toast('Esclusa cerrada. El traje recarga oxígeno.');hud();save()}
+const WW=480,WH=320;
+const ITEMS=[[120,60],[220,40],[400,70],[300,130],[430,200],[250,250],[140,270],[60,40]].map((p,i)=>({id:'c'+i,t:'c',x:p[0],y:p[1]})).concat([[180,110],[340,200],[90,220],[380,280],[300,50]].map((p,i)=>({id:'f'+i,t:'f',x:p[0],y:p[1]})));
+const MONO=[
+{id:'m0',x:440,y:143,t:'Monolito I · Los Primordiales',s:'Antes del polvo, este mundo fue la casa de los Primordiales. No eran dioses de templo sino de ritmo: cada siete pulsos el planeta respiraba por ellos. Se marcharon más allá de las estrellas y juraron volver. Nunca han regresado.',fx:'Los glifos del suelo se encienden: las vetas de minerales aparecen marcadas en tu minimapa.'},
+{id:'m1',x:330,y:90,t:'Monolito II · La ciudad de cristal',s:'Los hijos de los Primordiales levantaron ciudades de cristal y máquinas que cantaban. Fueron la civilización más avanzada que ha existido. Mientras los dioses estuvieron cerca, nada falló.',fx:'Un tramo de la llanura se abre: emergen las ruinas de la ciudad con nuevos restos aprovechables.'},
+{id:'m2',x:150,y:170,t:'Monolito III · El silencio',s:'Los dioses no volvieron. Primero llegó el silencio, luego el miedo, luego la locura: sin su ritmo, los sabios olvidaron el sentido de sus propias máquinas. Por eso todo aquí falla. El eco de aquel ritmo roto corroe lo que se construye, y las tormentas son su eco más fuerte.',fx:'Entiendes el ritmo roto del planeta: sabrás con antelación cuándo llegan las tormentas.'},
+{id:'m3',x:250,y:300,t:'Monolito IV · Los que esperan',s:'Los adoradores dejaron de ser un pueblo. Sus hijos, y los hijos de sus hijos, se arrastran por la llanura al caer la noche repitiendo la liturgia del retorno. No distinguen a un intruso de un dios que vuelve. Aún esperan.',fx:'Las criaturas ya no son un misterio: al abatirlas dejan reliquias (silicio, imanes).'},
+{id:'m4',x:60,y:100,t:'Monolito V · El ritmo',s:'Cada siete ciclos el planeta intenta recordar el ritmo de los dioses y lo busca en tu base: la luz, los motores, tu voz. Reparar es recitar su liturgia sin saberlo. Cuanto más repares, más se parecerá tu silencio al suyo.',fx:'La noche de la superficie se vuelve violeta: los glifos de los monolitos brillan en la oscuridad.'},
+{id:'m5',x:440,y:280,t:'Monolito VI · La puerta',s:'Bajo el núcleo de tu base hay una puerta que los Primordiales dejaron cerrada al marcharse. Quien la abra los llamará de vuelta. Los adoradores lo saben. Por eso te dejan vivir.',fx:'En el extremo este de la llanura emerge una Puerta Sellada. Algo del otro lado se mueve.'}];
+const OBS=(()=>{const o=[[-16,-16,WW+32,16],[-16,WH,WW+32,16],[-16,-16,16,166],[-16,190,16,WH-174],[WW,-16,16,WH+32]];let s=7;const rn=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const keep=[...ITEMS.map(i=>[i.x,i.y]),...MONO.map(m=>[m.x,m.y]),[209,207],[466,236],[304,232]];
+ for(let n=0;n<300&&o.length<31;n++){const w=14+rn()*18|0,h=12+rn()*14|0,x=30+rn()*(WW-70)|0,y=14+rn()*(WH-40)|0;
+  if(x<100&&y>120&&y<220)continue;if(keep.some(k=>k[0]>x-26&&k[0]<x+w+26&&k[1]>y-26&&k[1]<y+h+26))continue;
+  if(o.slice(5).some(q=>x<q[0]+q[2]+8&&x+w+8>q[0]&&y<q[1]+q[3]+8&&y+h+8>q[1]))continue;o.push([x,y,w,h])}return o})();
+const MT={metal:'Metal',cobre:'Cobre',iman:'Imán',carbon:'Carbono'};
+const NODES=(()=>{let s=13;const rn=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const o=[],keep=[...ITEMS.map(i=>[i.x,i.y]),...MONO.map(m=>[m.x,m.y]),[209,207],[466,236],[304,232]];
+ const T0=['metal','metal','metal','metal','metal','metal','cobre','cobre','cobre','cobre','cobre','iman','iman','iman','iman','carbon','carbon','carbon','carbon','carbon'];
+ for(let n=0;n<900&&o.length<T0.length;n++){const x=24+rn()*(WW-56)|0,y=20+rn()*(WH-48)|0;
+  if(x<100&&y>120&&y<220)continue;if(OBS.slice(5).some(q=>x>q[0]-8&&x<q[0]+q[2]+8&&y>q[1]-8&&y<q[1]+q[3]+8))continue;
+  if(keep.some(k=>Math.hypot(k[0]-x,k[1]-y)<22))continue;if(o.some(q=>Math.hypot(q.x-x,q.y-y)<28))continue;o.push({id:'n'+o.length,t:T0[o.length],x,y})}
+ [[296,226,'metal'],[312,238,'cobre'],[288,242,'metal'],[318,222,'cobre']].forEach((p,i)=>o.push({id:'r'+i,t:p[2],x:p[0],y:p[1],req:'m1'}));return o})();
+const nodeOn=n=>(!n.req||S.pc.includes(n.req))&&(S.nd[n.id]===undefined||S.t-S.nd[n.id]>=240);
+function collectMat(){for(const n of NODES){if(!nodeOn(n))continue;if(Math.hypot(pl.x+5-n.x,pl.y+5-n.y)<11){S.nd[n.id]=S.t;const q=1+(Math.random()<.4?1:0);S.mat[n.t]+=q;toast('+'+q+' '+MT[n.t]);if(!S.pc.includes('mt_'+n.t)){S.pc.push('mt_'+n.t);note('find','Material encontrado: '+MT[n.t]+'. Sirve para fabricar componentes (tecla F).')}hud()}}}
+function drawNode(n,ts,g){const x=n.x-3,y=n.y-2;
+ if(!g){if(n.t=='metal'){R_('#6b7a86',x,y,7,5);R_('#9fb0bd',x+1,y-1,4,2)}else if(n.t=='cobre'){R_('#8a4a28',x,y,7,5);R_('#e0a060',x+1,y+1,2,2)}else if(n.t=='iman'){R_('#333',x,y,7,5);R_('#c44',x,y,3,2);R_('#44c',x+4,y,3,2)}else{R_('#1a1a1e',x,y,7,5);R_('#3a3a44',x+1,y+1,2,2)}}
+ else if((ts/350+n.x)%3<1)R_('#fff',x+5,y-2,1,1)}
+function collect(){collectMat();for(const i of ITEMS){if(S.pc.includes(i.id))continue;if(Math.hypot(pl.x+5-i.x,pl.y+5-i.y)<12){S.pc.push(i.id);if(i.t=='c'){S.sm++;S.mat.silicio++;S.mad=Math.max(0,S.mad-4);toast('Muestra de cristal recogida ('+S.sm+'/8). Locura -4.');note('find','Muestra de cristal '+S.sm+'/8: vibra levemente cuando nadie la mira.')}else{S.food=Math.min(100,S.food+15);toast('Frutos comestibles encontrados: +15 de comida.')}hud();save()}}}
+function actOut(){if(S.ch11&&attack())return;const n=(x,y)=>Math.hypot(pl.x+5-x,pl.y+5-y)<30,m=MONO.find(m=>n(m.x,m.y));
+ if(m){if(S.pc.includes(m.id)){showLore(m.t,m.s+'<br><br><i>(Ya registrado en la bitácora.)</i>');return}
+  S.pc.push(m.id);S.mad=Math.min(100,S.mad+3);note('find',m.t+': '+m.s);note('ev','El mundo cambia: '+m.fx);const k=S.pc.filter(x=>/^m\d/.test(x)).length;
+  hud();save();showLore(m.t,m.s+'<br><br><i>Locura +3. Anotado en la bitácora ('+k+'/6).</i><br><br><b>El mundo cambia:</b> '+m.fx+(k==6?'<br><br>Lo entiendes todo, y eso es peor: la base falla porque algo la sueña. Lo único que puedes hacer es seguir despierto.':''));return}
+ if(n(209,207)){if(S.pc.includes('k'))toast('Cápsula vacía.');else{S.pc.push('k');S.food=Math.min(100,S.food+25);note('find','Cápsula de suministros de una expedición anterior. Su bitácora tiene las últimas páginas arrancadas.');toast('Cápsula de suministros: +25 de comida.');hud();save()}return}if(S.pc.includes('m5')&&n(466,236)){toast('La Puerta Sellada late como un corazón. No se abre desde este lado.');return}
+ toast('Nada que interactuar aquí.')}
+function renderOut(ts){const ni=night(),X0=Math.max(0,Math.min(WW-W,pl.x-155))|0,Y0=Math.max(0,Math.min(WH-H,pl.y-91))|0;
+ cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.save();cx.translate(-X0,-Y0);
+ for(let ty=(Y0/T|0);ty<=(Y0+H)/T;ty++)for(let tx=(X0/T|0);tx<=(X0+W)/T;tx++){const k=((tx*73856093)^(ty*19349663))>>>0,m=k%13;R_(tx*T>WW*.6?(m<3?'#4a2e26':'#522f27'):(m<3?'#3a2f22':m<7?'#44382a':'#4a3d2c'),tx*T,ty*T,T,T);if(m==5)R_('#2a2018',tx*T+4,ty*T+6,3,2);if(m==9)R_('#6a5a44',tx*T+9,ty*T+3,2,2)}
+ R_('#33424f',-6,148,22,44);R_('#0a0e13',0,156,16,28);R_('#e0a84a',0,150,16,2);R_('#e0a84a',0,186,16,2);
+ OBS.slice(5).forEach(o=>{bx(o[0],o[1],o[2],o[3],'#5a5048');R_('#3a322c',o[0]+2,o[1]+o[3]-5,o[2]-4,3)});
+ ITEMS.forEach(i=>{if(i.t=='f'&&!S.pc.includes(i.id)){const s=Math.sin(ts/600+i.x)>0?1:0;R_('#2f6b2a',i.x-6,i.y-4,12,8);R_('#4fae4a',i.x-4+s,i.y-7,8,5);R_('#e5574f',i.x-3,i.y-2,2,2);R_('#e5574f',i.x+2,i.y,2,2)}});
+ NODES.forEach(n=>{if(nodeOn(n))drawNode(n,ts,0)});if(S.pc.includes('m1')){bx(286,214,6,22,'#33424f');bx(322,216,6,18,'#33424f');R_('#4a5a68',296,244,22,3)}if(S.pc.includes('m5'))bx(458,222,16,28,'#1a1020');
+ MONO.forEach(m=>bx(m.x-8,m.y-17,16,34,'#2a2f3a'));bx(200,200,18,14,S.pc.includes('k')?'#444':'#6a7a58');if(!S.pc.includes('k'))R_('#e5574f',207,203,4,8);
+ CR.forEach(c=>{const w=Math.sin(ts/120+c.ph)*1.5|0;R_('#1a0f1a',c.x-1,c.y+1,12,6);R_('#2a1a2a',c.x+1,c.y,8,4);R_('#1a0f1a',c.x-3,c.y+2+w,3,1);R_('#1a0f1a',c.x+10,c.y+2-w,3,1);R_('#1a0f1a',c.x,c.y+7,2,2+w);R_('#1a0f1a',c.x+8,c.y+7,2,2-w)});
+ drawPl(ts);if(pl.sl>0){const ax=pl.d=='r'?12:pl.d=='l'?-12:0,ay=pl.d=='d'?12:pl.d=='u'?-12:0;cx.strokeStyle='#9fe8ff';cx.lineWidth=2;cx.beginPath();cx.arc(pl.x+5+ax,pl.y+4+ay,9,0,6.3*Math.min(1,pl.sl/.25));cx.stroke()}cx.restore();
+ kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);kx.fillStyle=ni?(S.pc.includes('m4')?'rgba(28,6,40,.78)':'rgba(3,6,14,.78)'):'rgba(70,30,10,.14)';kx.fillRect(0,0,W,H);
+ if(ni){kx.globalCompositeOperation='destination-out';light(pl.x+5-X0,pl.y-Y0,66,.9);light(8-X0,170-Y0,50,.6)}
+ cx.drawImage(dk,0,0);cx.save();cx.translate(-X0,-Y0);
+ ITEMS.forEach(i=>{if(i.t=='c'&&!S.pc.includes(i.id)){cx.fillStyle='rgba(79,195,217,'+(.18+.1*Math.sin(ts/300+i.x)).toFixed(2)+')';cx.beginPath();cx.arc(i.x,i.y-2,11,0,6.3);cx.fill();R_('#2f8fa3',i.x-5,i.y-3,3,6);R_('#2f8fa3',i.x+2,i.y-4,3,7);R_('#4fc3d9',i.x-2,i.y-7,4,10);R_('#9fe8f2',i.x-1,i.y-7,2,5)}});
+ NODES.forEach(n=>{if(nodeOn(n))drawNode(n,ts,1)});if(S.pc.includes('m5')){R_(ts%800<400?'#c46bff':'#8a5aa8',461,226,10,20);R_('#1a1020',463,230,6,16)}
+ MONO.forEach(m=>{const c=S.pc.includes(m.id)?'#8a5aa8':'#c46bff';R_(c,m.x-2,m.y-11+((ts/300|0)%2),4,2);R_(c,m.x-2,m.y-3,4,2);R_(c,m.x,m.y+5,2,2)});R_(ts%900<450?'#e5574f':'#4a1a1a',2,154,4,3);CR.forEach(c=>{R_('#ff3c3c',c.x+2,c.y+1,2,2);R_('#ff3c3c',c.x+6,c.y+1,2,2)});
+ cx.restore()}
+const mmx=$('#mm').getContext('2d');
+function drawMM(ts){mmx.clearRect(0,0,76,60);
+ if(OUT){mmx.fillStyle='#2a1f16';mmx.fillRect(2,2,72,48);const s=.15;OBS.slice(5).forEach(o=>{mmx.fillStyle='#5a5048';mmx.fillRect(2+o[0]*s|0,2+o[1]*s|0,Math.max(1,o[2]*s|0),Math.max(1,o[3]*s|0))});
+  ITEMS.forEach(i=>{if(!S.pc.includes(i.id)){mmx.fillStyle=i.t=='c'?'#4fc3d9':'#5fd08a';mmx.fillRect(2+i.x*s|0,2+i.y*s|0,2,2)}});
+  if(S.pc.includes('m0'))NODES.forEach(n=>{if(nodeOn(n)){mmx.fillStyle=n.t=='metal'?'#9fb0bd':n.t=='cobre'?'#c2703d':n.t=='iman'?'#e5574f':'#aaa';mmx.fillRect(2+n.x*s|0,2+n.y*s|0,1,2)}});
+ MONO.forEach(m=>{mmx.fillStyle=S.pc.includes(m.id)?'#6a3f8a':'#c46bff';mmx.fillRect(2+m.x*s|0,2+m.y*s|0,2,3)});mmx.fillStyle='#e0a84a';mmx.fillRect(1,2+148*s|0,3,6);mmx.fillStyle=ts%600<300?'#fff':'#e5574f';mmx.fillRect(2+pl.x*s|0,2+pl.y*s|0,3,3);mmx.fillStyle='#9fb0bd';mmx.font='7px monospace';mmx.fillText('SUPERFICIE',3,58);return}
+ const adj=(a,b)=>Math.abs(GP[a][0]-GP[b][0])+Math.abs(GP[a][1]-GP[b][1])==1,kn=i=>S.vis[i]||GP.some((_,j)=>S.vis[j]&&adj(i,j)),C=i=>[3+GP[i][0]*18,3+GP[i][1]*14];
+ mmx.fillStyle='#3b4d5e';GP.forEach((_,i)=>{if(!kn(i))return;GP.forEach((_,j)=>{if(j>i&&adj(i,j)&&kn(j)){const a=C(i),b=C(j);mmx.fillRect(Math.min(a[0],b[0])+8,Math.min(a[1],b[1])+6,Math.abs(a[0]-b[0])||2,Math.abs(a[1]-b[1])||2)}})});
+ GP.forEach((_,i)=>{if(!kn(i))return;const[x,y]=C(i),cur=i==S.room;mmx.fillStyle=cur?'#4fc3d9':S.vis[i]?'#2a3846':'#141b22';mmx.fillRect(x,y,16,12);mmx.strokeStyle=ROOMS[i].c;mmx.strokeRect(x+.5,y+.5,15,11);
+  if(!S.vis[i]){mmx.fillStyle='#7d8d9a';mmx.font='8px monospace';mmx.fillText('?',x+6,y+9)}
+  else if(i<10&&!S['ch'+(i+1)]){mmx.fillStyle=avail(i+1)?'#e0a84a':'#56677a';mmx.fillRect(x+6,y+4,4,4)}
+  if(cur&&ts%700<400){mmx.fillStyle='#fff';mmx.fillRect(x+6,y+8,3,3)}
+  if(i==6){mmx.fillStyle='#ff9a3c';mmx.fillRect(x-2,y+3,2,6)}if(S.vis[i]){mmx.fillStyle=S.lights[i]?'#e8f2f7':'#3a3f46';mmx.fillRect(x+2,y+8,3,2)}});
+ mmx.fillStyle='#7d8d9a';mmx.font='7px monospace';mmx.fillText(String(ROOMS[S.room].n).replace(/^\d+\. /,'').slice(0,12),3,58)}
+/* ---------- Locura y personaje ---------- */
+function startEp(){if(manOpen)closeMan();if(fabOpen)closeFab();else if(loreOpen)closeLore();else if(ben)closeBench();if(OUT)exitOut();ep={t:0,dur:12,done:0,dx:0,dy:0,wd:0};Object.keys(K).forEach(k=>K[k]=false);note('ev','Arranque de locura: pierdes el control del cuerpo durante unos segundos.');$('#stage').classList.add('crazy');const a=$('#alert');a.textContent='ARRANQUE DE LOCURA';a.style.opacity=1;toast('Pierdes el control de tu cuerpo...')}
+function endEp(){ep=null;S.mad=70;$('#stage').classList.remove('crazy');$('#alert').style.opacity=0;hud();save();toast('Recuperas el control. Tu mente se calma un poco.')}
+function epDir(dt){ep.t+=dt;ep.wd-=dt;
+ if(ep.t>=ep.dur){endEp();return[0,0]}
+ if(!ep.done){const dx=160-(pl.x+5),dy=46-(pl.y+5);
+  if(Math.hypot(dx,dy)<24||ep.t>7){ep.done=1;sabotage()}
+  else return[Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0]}
+ if(ep.wd<=0){ep.dx=(Math.random()*3|0)-1;ep.dy=(Math.random()*3|0)-1;ep.wd=.6}
+ return[ep.dx,ep.dy]}
+function sabotage(){const o=[
+ ()=>{S.ox=Math.max(0,S.ox-30);return 'Abriste la válvula del extractor: fuga de oxígeno (-30).'},
+ ()=>{S.food=Math.max(0,S.food-25);return 'Tiraste las raciones por la esclusa (-25 de comida).'},
+ ()=>{S.dark=S.t+30;return 'Cortaste los plomos: apagón en la base durante 30 s.'}];
+ let m=o[Math.random()*o.length|0]();
+ if(!CFG.persistRepairs){const rp=[1,2,3].filter(n=>S['ch'+n]);if(rp.length){const n=rp[Math.random()*rp.length|0];S['ch'+n]=false;S.B[n]=FRESH(n);mapKey='';m='Desconfiguraste '+CH[n].short+'. Reaparece la llave inglesa.'}}
+ note('ev','Sabotaje (tuyo): '+m);hud();toast('Sabotaje: '+m)}
+function drawPl(ts){
+ const TL=OUT&&S.ch11?'#6ad9ff':'#e0a84a',mv=pl.mv,f=mv?(pl.t*10|0)%4:0,st=f==1||f==3,b=mv?(st?-1:0):(Math.sin(ts/450)>.5?-1:0),d=pl.d,jt=ep?(Math.random()*3|0)-1:0;
+ const px=(pl.x|0)+jt,y0=(pl.y-5)|0,SU='#c8d0d8',SD='#a9b3bc',HE='#e6ebef',BO='#39434d',PK='#6b7a86';
+ const vis=ep?(ts%160<80?'#ff4fd8':'#7a1fff'):(S.ox<30?(ts%800<400?'#e5574f':'#4fc3d9'):(S.mad>=80&&ts%900<150?'#b36bff':'#4fc3d9'));
+ pl.dust.forEach(q=>R_(q.l>.2?'#8a9aa688':'#8a9aa644',q.x|0,(q.y-(.35-q.l)*12)|0,2,2));
+ R_('#00000066',px+1,y0+14,8,2);
+ const sw=mv?(f==1?1:f==3?-1:0):0,ia=pl.ia>0;
+ if(d=='l'||d=='r'){const n=d=='r'?1:-1,s=sw*2;
+  R_(BO,px+3+n*s,y0+13-(f==1?1:0),3,2);R_(BO,px+4-n*s,y0+13-(f==3?1:0),3,2);
+  R_(PK,n>0?px-1:px+8,y0+7+b,3,6);R_(SU,px+2,y0+7+b,6,6);R_(SD,px+2,y0+11+b,6,1);
+  R_(HE,px+2,y0+1+b,7,7);R_(vis,n>0?px+6:px+2,y0+3+b,3,3);
+  if(ia){R_(SD,px+(n>0?8:-3),y0+8+b,4,2);R_(TL,px+(n>0?11:-5),y0+6+b,2,5)}else R_(SD,px+4-n*s,y0+8+b,2,4)}
+ else{
+  R_(BO,px+2,y0+13-(f==1?1:0),3,2);R_(BO,px+5,y0+13-(f==3?1:0),3,2);
+  if(d=='u')R_(PK,px+2,y0+7+b,6,6);
+  R_(SU,px+1,y0+7+b,8,6);R_(SD,px+1,y0+11+b,8,1);
+  if(ia){const up=d=='u';R_(SD,px+4,up?y0-3+b:y0+12+b,2,up?6:4);R_(TL,px+3,up?y0-5+b:y0+16+b,4,2)}
+  else{R_(SD,px-1,y0+8+b+sw,2,4);R_(SD,px+9,y0+8+b-sw,2,4)}
+  R_(HE,px+1,y0+1+b,8,7);if(d=='d'){R_(vis,px+2,y0+3+b,6,3);R_('#ffffff66',px+3,y0+3+b,2,1)}else R_('#cfd6dc',px+2,y0+2+b,6,5)}
+ if(ia&&ts%120<60)R_('#ffe28a',px+(d=='l'?-5:d=='r'?12:6),y0+(d=='u'?-6:d=='d'?17:6),2,2);
+ if(S.ox<40&&!mv)R_('#ffffff88',px+4,y0-2-((ts/250|0)%4),2,2)}
+/* ---------- Render ---------- */
+const R_=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(x|0,y|0,w|0,h|0)};
+function wrench(x,y,c){for(let k=0;k<6;k++)R_(c,x+k,y+6-k,2,2);R_(c,x+5,y,5,4);R_('#0a0e13',x+7,y,2,2)}
+function light(x,y,r,a){if(!r)return;const g=kx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');kx.fillStyle=g;kx.fillRect(0,0,W,H)}
+function render(ts){if(OUT){renderOut(ts);requestAnimationFrame(loop);return}
+ const r=S.room,R=ROOMS[r],ni=night(),fl=ts%1700<120,so=solids();
+ for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T)R_((x/T+y/T)%2?FL[r][0]:FL[r][1],x,y,T,T);
+ dec(r,ts);
+ so.slice(0,so.length-PR[r].length).forEach(s=>{R_('#2b3946',s[0],s[1],s[2],s[3]);R_('#3b4d5e',s[0],s[1],s[2],2)});
+ {const d=D4(r);if(d.l){R_(R.c,0,78,T,2);R_(R.c,0,116,T,2)}if(d.r){R_(R.c,W-T,78,T,2);R_(R.c,W-T,116,T,2)}if(d.u){R_(R.c,190,0,2,T);R_(R.c,232,0,2,T)}if(d.d){R_(R.c,190,H-T,2,T);R_(R.c,232,H-T,2,T)}}
+ PD[r](ts);if(S.mad>=40)for(let k=0;k<4;k++){const gx=24+((r*53+k*97)%250),gy=24+((r*31+k*41)%130),c='rgba(150,80,200,'+Math.min(.8,(S.mad-30)/70).toFixed(2)+')';R_(c,gx,gy,1,6);R_(c,gx,gy+2,5,1);R_(c,gx+4,gy,1,6);R_(c,gx+2,gy+4,1,3)}
+ R_('#33424f',144,16,32,20);R_('#1a232c',144,34,32,2);
+ if(r==1){R_('#33424f',48,16,24,20);R_('#1a232c',48,34,24,2)}
+  drawPl(ts);
+ /* oscuridad */
+ const cn=r+1,crep=cn?S['ch'+cn]:true,rep=S.lights[r],flk=!rep&&fl,lamps=[40,100,160,280];
+ kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);
+ let a=rep?.4:.88;if(ni)a+=.12;if(flk)a-=.25;if(S.dark>S.t)a=.94;
+ kx.fillStyle='rgba(3,6,10,'+Math.min(.94,a)+')';kx.fillRect(0,0,W,H);
+ kx.globalCompositeOperation='destination-out';light(pl.x+5,pl.y,58,.85);
+ lamps.forEach(x=>light(x,12,rep?85:(fl?60:0),!rep?.7:.45));
+ cx.drawImage(dk,0,0);
+ lamps.forEach(x=>R_(!rep&&!fl?'#2a3238':(r<3?'#e8f2f7':LC[r]),x-6,T-4,12,3));
+ R_('#05080b',148,20,24,10);R_(cn?(crep?'#5fd08a':(fl?'#e5574f':'#4a1a1a')):R.c+'88',150,22,20,6);
+ if(r==1){R_('#05080b',52,20,16,10);R_(S.ch2?'#9b8cff':'#2a2440',58,22,4,6);R_('#9b8cff',56,28,8,1);
+  for(const mx of [88,112,248,272]){R_('#05080b',mx,18,20,12);R_(S.ch2?(ts%900<450?'#4fc3d9':'#2f8fa3'):(fl?'#4a1a1a':'#0b1014'),mx+2,20,16,8)}}
+ if(r==2)for(const c0 of [40,256]){R_('#05080b',c0+2,18,20,14);cx.fillStyle=S.ch3?'#e0a84a':'rgba(224,168,74,'+(Math.random()*.9+.1).toFixed(2)+')';cx.fillRect(c0+4,20,16,10)}
+ const bob=Math.sin(ts/300)*2,av=cn&&avail(cn);
+ R_('#33424f',178,16,12,18);R_(rep?'#5fd08a':(fl?'#e5574f':'#4a1a1a'),180,19,8,3);R_('#0a0e13',180,25,8,6);if(!rep)wrench(178,3+bob,'#e0a84a');
+ {const si=SALV[r];if(si>=0&&(S.sv[r]===undefined||S.t-S.sv[r]>=240)){const q=PR[r][si];R_((ts/300|0)%2?'#ffe28a':'#fff',q[0]+q[2]/2|0,q[1]-3,2,2)}}
+ if(cn&&av&&!S['ch'+cn])wrench(156,2+bob,'#e0a84a');else if(cn&&!av)wrench(156,2+bob,'#56677a');if(r==5&&!S.ch11)wrench(62,30+bob,S.ch3&&S.sm>=2?'#6ad9ff':'#56677a');
+ requestAnimationFrame(loop)}
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;step(dt);render(ts);drawMM(ts)}
+
+/* ---------- Banco de reparación ---------- */
+const CH={
+1:{short:'el soporte vital',title:'Capítulo 1 · Soporte vital: motor, filtro y piloto de emergencia',C:{s:3,a:5,k:6,tog:1},out:'LED',inp:[]},
+2:{short:'la consola de comunicaciones',title:'Capítulo 2 · Sala de Control y bitácoras a la Tierra',C:{s:5,a:7,k:8},out:'LED',inp:[{k:'btn',c:[1,2]}]},
+3:{short:'el regulador de energía',title:'Capítulo 3 · Sala de Energía y regulación de potencia',C:{s:5,a:7,k:8},out:'LED',pwm:1,inp:[{k:'pot',c:[1,2,3],lab:'POT'}]},
+4:{short:'el laboratorio ambiental',title:'Capítulo 4 · Laboratorio Ambiental: sensor de temperatura y alarma',C:{s:5,a:7,k:8},out:'ALARMA',inp:[{k:'pot',c:[1,2,3],lab:'TEMP'}]},
+5:{short:'el sistema de riego',title:'Capítulo 5 · Invernadero: humedad del suelo y bomba',C:{s:5,a:7,k:8},out:'BOMBA',inp:[{k:'pot',c:[1,2,3],lab:'HUMEDAD'}]},
+6:{short:'el brazo del taller',title:'Capítulo 6 · Taller de Máquinas: servo y brazo robótico',C:{s:5,a:7,k:8},out:'SERVO',srv:1,inp:[{k:'pot',c:[1,2,3],lab:'POT'}]},
+7:{short:'el sensor del hangar',title:'Capítulo 7 · Hangar: sensor ultrasónico y freno del rover',C:{s:5,a:7,k:8},out:'FRENO',inp:[{k:'ultra',c:[1,2,3,4]}]},
+8:{short:'la torre de comunicaciones',title:'Capítulo 8 · Torre de Comunicaciones: zumbador y telégrafo',C:{s:5,a:7,k:8},out:'ZUMBADOR',inp:[{k:'btn',c:[1,2],lab:'TELÉGRAFO'}]},
+9:{short:'las defensas perimetrales',title:'Capítulo 9 · Defensas Perimetrales: sensor PIR y torreta',C:{s:5,a:7,k:8},out:'TORRETA',inp:[{k:'pir',c:[1,2,3]}]},
+10:{short:'el núcleo del reactor',title:'Capítulo 10 · Núcleo del Reactor: temperatura y SCRAM',C:{s:5,a:7,k:8},out:'ALARMA',inp:[{k:'pot',c:[1,2,3],lab:'TEMP'},{k:'btn',c:[9,10],lab:'SCRAM'}]},
+11:{short:'el cuchillo eléctrico',title:'Taller · Fabricación del cuchillo electro-térmico',C:{s:5,a:7,k:8},out:'ARCO',pwm:1,inp:[{k:'btn',c:[1,2]}]}};
+const AV={1:'el motor del extractor de aire y su filtro están desgastados y hay que reemplazarlos; además el piloto LED de estado no tiene circuito completo ni lo activa el código.',2:'la consola no responde: pin flotante, lógica del pulsador y un cable en la fila equivocada.',3:'el potenciómetro va a un pin digital, el LED a un pin sin PWM, falta GND común y el escalado es incorrecto.',
+4:'el sensor de temperatura está en la entrada analógica equivocada, la alarma dispara con frío (comparación invertida), el pin no es OUTPUT y falta GND común.',
+5:'la bomba arranca con la tierra húmeda (comparación invertida), el sensor va a otra entrada analógica, un cable está en la columna equivocada y falta la tierra.',
+6:'el servo no tiene attach(), el mapeo llega a 255 en vez de 180 y el cable de señal está en otro pin; falta GND común.',
+7:'ECHO configurado como salida, conversión de distancia errónea (duracion / 29), comparación invertida y los cables TRIG y ECHO cruzados; falta GND.',
+8:'el telégrafo está flotante y con lógica invertida, su cable está en la fila equivocada y falta la tierra común.',
+9:'el PIR está como OUTPUT, no hay attach() de la torreta, la lógica está invertida y el cable de salida va a la columna de GND.',
+10:'falta la lógica de SCRAM (botón de emergencia con INPUT_PULLUP y prioridad sobre la alarma), el botón no tiene tierra y falta GND común.',
+11:'el gatillo está flotante y con lógica invertida, el electrodo está en un pin sin PWM y falta la tierra común.'};
+const CONST={HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,A0:14,A1:15,A2:16,A3:17,A4:18,A5:19,true:1,false:0};
+let sel=null,col='#e5574f',errL=[],actL=0,live=null,ui={pressed:false,pot:.5};
+const COLS=[['#e5574f','Rojo 5V'],['#111111','Negro GND'],['#5fd08a','Verde señal'],['#e0a84a','Ámbar señal']];
+const msg=e=>String(e&&e.message||e);
+
+/* intérprete mínimo de C++ para Arduino */
+function ev(e,env){if(!/^[\w\s+\-*\/%().,<>=!&|]*$/.test(e))throw Error('Expresión no válida: '+e);
+ const fn={digitalRead:p=>env.hw.dread(p),analogRead:p=>env.hw.aread(p),map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),constrain:(x,a,b)=>Math.min(b,Math.max(a,x)),pulseIn:p=>env.hw.pulse(p),millis:()=>Date.now()|0,abs:x=>Math.abs(x)};
+ const sc=new Proxy({},{has:(t,k)=>typeof k=='string',get:(t,k)=>{if(typeof k!='string')return undefined;if(k in env.vars)return env.vars[k];if(k in CONST)return CONST[k];if(k in fn)return fn[k];throw ReferenceError('La variable '+k+' no está declarada')}});
+ return Function('sc','with(sc){return ('+e+')}')(sc)}
+function splitArgs(s){const o=[];let d=0,q=0,c='';for(const ch of s){if(ch=='"')q=!q;if(!q){if(ch=='(')d++;if(ch==')')d--;if(ch==','&&!d){o.push(c);c='';continue}}c+=ch}if(c.trim())o.push(c);return o}
+function pb(L,i,errs){const out=[];while(i.v<L.length){const t=L[i.v].replace(/\/\/.*$/,'').trim(),l=i.v+1;i.v++;if(!t)continue;
+ if(t[0]=='}'){i.c=t;return out}
+ let x;
+ if(x=t.match(/^if\s*\((.*)\)\s*\{$/)){const node={t:'if',c:x[1],th:pb(L,i,errs),el:[],l};let cur=node;
+  for(;;){const m=(i.c||'').match(/^\}\s*else\s+if\s*\((.*)\)\s*\{$/);if(m){const nn={t:'if',c:m[1],th:pb(L,i,errs),el:[],l:i.v};cur.el=[nn];cur=nn;continue}
+   if(/^\}\s*else\s*\{$/.test(i.c||''))cur.el=pb(L,i,errs);break}
+  out.push(node)}
+ else if(x=t.match(/^(int|float|long|byte)\s+(\w+)\s*=\s*(.+);$/))out.push({t:'v',n:x[2],e:x[3],l,ty:x[1]});
+ else if(x=t.match(/^(int|float|long|byte)\s+(\w+)\s*;$/))out.push({t:'v',n:x[2],e:'0',l,ty:x[1]});
+ else if(x=t.match(/^(\w+)\s*=\s*(.+);$/))out.push({t:'v',n:x[1],e:x[2],l});
+ else if(x=t.match(/^([\w.]+)\s*\((.*)\)\s*;$/))out.push({t:'f',n:x[1],a:splitArgs(x[2]),l});
+ else errs.push({l,m:/^[\w.]+\s*\(.*\)$/.test(t)?'Falta ; al final de la línea.':'Instrucción no reconocida: '+t})}
+ return out}
+function parse(code){const L=code.split('\n'),errs=[],g={},P={};
+ L.forEach(t=>{let x;if(x=t.match(/^(?:const\s+)?(?:int|byte)\s+(\w+)\s*=\s*(\w+)\s*;/))g[x[1]]=x[2];else if(x=t.match(/^#define\s+(\w+)\s+(\w+)/))g[x[1]]=x[2]});
+ for(const f of['setup','loop']){const j=L.findIndex(l=>new RegExp('^void\\s+'+f+'\\s*\\(\\s*(?:void)?\\s*\\)\\s*\\{').test(l.trim()));if(j<0){errs.push({l:1,m:'Falta la función void '+f+'().'});P[f]=[]}else P[f]=pb(L,{v:j+1},errs)}
+ return{errs,g,P}}
+function* run(nodes,env){const E=e=>ev(e,env);env.ty=env.ty||{};for(const n of nodes){env.l=n.l;
+ if(n.t=='if')yield*run(E(n.c)?n.th:n.el,env);
+ else if(n.t=='v'){let v=E(n.e);if(n.ty)env.ty[n.n]=n.ty;const ty=env.ty[n.n];if(ty&&ty!='float')v=Math.trunc(v);env.vars[n.n]=v}
+ else{const a=n.a,h=env.hw;switch(n.n){
+  case'pinMode':h.mode[E(a[0])]=E(a[1]);break;
+  case'digitalWrite':{const v=E(a[1])?255:0;h.out[E(a[0])]=v;if(v){h.hi=1;h.trig=1}break}
+  case'analogWrite':{const v=E(a[1]);h.out[E(a[0])]=v;if(v>0)h.hi=1;break}
+  case'tone':{const p=E(a[0]),fq=E(a[1]);h.out[p]=255;h.hi=1;h.tf=fq;break}
+  case'noTone':h.out[E(a[0])]=0;break;
+  case'delay':yield E(a[0]);break;
+  case'delayMicroseconds':E(a[0]);break;
+  case'Serial.begin':h.sb=1;break;
+  case'Serial.print':case'Serial.println':{const x=(a[0]||'').trim();h.say(!a.length?'':x[0]=='"'?x.slice(1,-1):String(E(x)),n.n=='Serial.println');break}
+  default:{const m=n.n.match(/^(\w+)\.(attach|write)$/);if(!m)throw Error('Función desconocida: '+n.n+'()');
+   if(m[2]=='attach')h.sa[m[1]]=E(a[0]);else{const p=h.sa[m[1]];if(p===undefined)throw Error('El servo '+m[1]+' no tiene attach()');h.srv[p]=Math.max(0,Math.min(180,E(a[0])));h.hi=1}}}}}}
+const mkHW=o=>{const h={mode:{},out:{},sb:0,n:0,hi:0,trig:0,tf:0,sa:{},srv:{},buf:'',say(t,nl){h.buf+=t;if(nl){h.n++;if(h.onl)h.onl(h.buf);h.buf=''}}};h.dread=p=>o.dread(p,h);h.aread=p=>o.aread(p,h);h.pulse=p=>o.pulse?o.pulse(p,h):0;return h};
+const initVars=g=>{const v={};for(const k in g)v[k]=CONST[g[k]]!==undefined?CONST[g[k]]:+g[k];return v};
+
+/* análisis: código + comportamiento */
+function walk(ns,f){ns.forEach(n=>{f(n);if(n.t=='if'){walk(n.th,f);walk(n.el,f)}})}
+const PWMP=[3,5,6,9,10,11];
+const btnD=pr=>(p,h)=>pr?0:(h.mode[p]==2?1:(Math.random()<.5?1:0));
+const lvOf=(h,p)=>h.srv[p]!==undefined?h.srv[p]/180:Math.max(0,Math.min(1,(h.out[p]||0)/255));
+const btnTest=({beh,E,o,ol,dl},k)=>{const A=beh({d:btnD(0)}),B=beh({d:btnD(1)});
+ if(A&&A.hi)E(dl,'Sin presionar, la salida se activa. Con INPUT_PULLUP el pin lee HIGH en reposo y LOW al presionar (lógica invertida).');
+ if(B&&!B.hi)E(dl,'Al presionar, la salida no se activa: recuerda que presionado = LOW.');
+ if(B&&B.hi&&!B.n)E(dl,'Al presionar no se envía confirmación con Serial.println().');
+ if(k&&B&&B.hi&&B.out[o]<250)E(ol,'El arco necesita 255 de PWM al presionar.')};
+const TESTS={
+1:({beh,E,ol})=>{const h=beh({});if(h&&!h.hi)E(ol,'En loop() el LED nunca recibe HIGH.')},
+2:c=>btnTest(c,0),11:c=>btnTest(c,1),
+3:({beh,E,o,ol})=>{const r=[0,512,1023].map(v=>beh({a:()=>v}));if(r.every(Boolean)){const x=r.map(h=>h.out[o]);
+ if(x.some(v=>v>255||v<0))E(ol,'analogWrite recibe valores fuera de 0–255: escala con map(valor, 0, 1023, 0, 255).');
+ else if(x[0]!==0||x[2]<250||x[1]<100||x[1]>155)E(ol,'El brillo no sigue al potenciómetro (0 → 0, 1023 → 255).')}},
+4:({beh,E,o,ol})=>{const lo=beh({a:()=>300}),hi=beh({a:()=>900});if(lo&&hi){if(lvOf(lo,o)>0)E(ol,'Con temperatura normal la alarma está activa (revisa el signo de la comparación).');if(lvOf(hi,o)<=0)E(ol,'Con calor (más de 40 °C) la alarma no se activa.')}},
+5:({beh,E,o,ol})=>{const d=beh({a:()=>100}),w=beh({a:()=>900});if(d&&w){if(lvOf(d,o)<=0)E(ol,'Con la tierra seca la bomba no arranca.');if(lvOf(w,o)>0)E(ol,'La bomba sigue encendida con la tierra húmeda (comparación invertida).')}},
+6:({beh,E,o,ol})=>{const r=[0,512,1023].map(v=>beh({a:()=>v}));if(r.every(Boolean)){const g=r.map(h=>h.srv[o]);if(g[0]!==0||Math.abs(g[1]-90)>4||g[2]!==180)E(ol,'El servo no sigue el potenciómetro (0 → 0°, 1023 → 180°). Revisa map().')}},
+7:({beh,E,o,ol})=>{const n=beh({dist:10}),m=beh({dist:20}),f=beh({dist:100});if(n&&m&&f){if(lvOf(n,o)<=0)E(ol,'No frena a 10 cm.');else if(lvOf(m,o)<=0)E(ol,'Frena tarde: a 20 cm debería frenar (revisa la conversión duracion / 58).');if(lvOf(f,o)>0)E(ol,'Frena sin obstáculo (a 100 cm).')}},
+8:c=>{btnTest(c,0);const B=c.beh({d:btnD(1)});if(B&&B.hi&&(B.tf<300||B.tf>3000))c.E(c.ol,'tone() necesita una frecuencia audible entre 300 y 3000 Hz.')},
+9:({beh,E,o,ol,dl,at})=>{const N=beh({d:()=>0}),M=beh({d:()=>1});if(N&&M){const p=at[0]?at[0].p:null,g=x=>x===undefined?-99:x;
+ if(lvOf(N,o)>0)E(dl,'Sin movimiento la alarma está activa (¿lógica invertida?).');if(lvOf(M,o)<=0)E(dl,'Con movimiento la alarma no se activa.');
+ if(p!=null){if(Math.abs(g(M.srv[p])-90)>5)E(ol,'Con movimiento la torreta debe girar a 90°.');if(g(N.srv[p])!==0)E(ol,'Sin movimiento la torreta debe volver a 0°.')}}},
+10:({beh,E,o,ol,dl})=>{const s=(v,p)=>beh({a:()=>v,d:btnD(p)}),hot=s(900,0),sc=s(900,1),cold=s(200,0);if(hot&&sc&&cold){
+ if(lvOf(hot,o)<=0)E(ol,'Con temperatura alta y sin SCRAM la alarma debe sonar.');if(lvOf(sc,o)>0)E(dl,'Con el botón SCRAM presionado la alarma debe apagarse (el SCRAM tiene prioridad).');if(lvOf(cold,o)>0)E(ol,'A temperatura normal la alarma no debe sonar.')}}};
+function analyze(ch){const cf=CH[ch],pr=parse(S.code),errs=[...pr.errs],v0=initVars(pr.g),kinds=cf.inp.map(i=>i.k);
+ const num=a=>{try{return ev(a,{vars:v0,hw:{},ty:{}})}catch(e){return null}};
+ const calls=[],dr=[],ar=[],pu=[];
+ const wk=ns=>walk(ns,n=>{if(n.t=='f')calls.push({n:n.n,a:n.a,l:n.l});[n.c,n.e,...(n.a||[])].forEach(s=>{if(!s)return;for(const m of s.matchAll(/digitalRead\s*\(([^)]*)\)/g))dr.push({p:num(m[1]),l:n.l});for(const m of s.matchAll(/analogRead\s*\(([^)]*)\)/g))ar.push({p:num(m[1]),l:n.l});for(const m of s.matchAll(/pulseIn\s*\(([^,)]*)/g))pu.push({p:num(m[1]),l:n.l})})});
+ wk(pr.P.setup);wk(pr.P.loop);
+ const C=nm=>calls.filter(c=>c.n==nm),E=(l,m)=>errs.push({l,m});
+ const W=[...C('digitalWrite'),...C('analogWrite')].map(c=>({p:num(c.a[0]),l:c.l}));
+ const TN=C('tone').map(c=>({p:num(c.a[0]),l:c.l})),AT=calls.filter(c=>/^\w+\.attach$/.test(c.n)).map(c=>({p:num(c.a[0]),l:c.l}));
+ const pl=pu.length?pu[0].l:0,ultra=kinds.includes('ultra'),trigW=ultra?W.filter(o=>o.l<pl):[],ledW=W.filter(o=>!trigW.includes(o));
+ const outs=[...ledW,...TN,...AT],outPin=outs.length?outs[0].p:null,modes=C('pinMode').map(c=>({p:num(c.a[0]),m:num(c.a[1]),l:c.l}));
+ const dig=dr.length?dr[0].p:null,pot=ar.length?ar[0].p:null,echo=pu.length?pu[0].p:null,trig=trigW.length?trigW[0].p:null;
+ if(!outs.length)E(1,'El programa no controla ningún dispositivo de salida (digitalWrite, analogWrite, tone o servo.attach).');
+ [...ledW,...trigW].forEach(o=>{const m=modes.find(x=>x.p==o.p);if(!m)E(o.l,'Falta pinMode('+o.p+', OUTPUT) en setup().');else if(m.m!==1)E(m.l,'El pin '+o.p+' debe configurarse como OUTPUT.')});
+ for(const i of cf.inp){
+  if(i.k=='btn'||i.k=='pir'){if(!dr.length)E(1,'Falta leer la entrada digital con digitalRead().');else{const m=modes.find(x=>x.p==dig);
+   if(!m)E(dr[0].l,'Falta pinMode('+dig+', '+(i.k=='btn'?'INPUT_PULLUP':'INPUT')+') en setup().');
+   else if(i.k=='btn'&&m.m!==2)E(m.l,'INPUT deja el pin flotante (lecturas aleatorias): usa INPUT_PULLUP.');
+   else if(i.k=='pir'&&m.m==1)E(m.l,'El sensor PIR es una entrada: usa INPUT, no OUTPUT.')}}
+  if(i.k=='pot'){if(!ar.length)E(1,'Falta leer el sensor con analogRead().');ar.forEach(a=>{if(a.p<14||a.p>19)E(a.l,'analogRead solo acepta A0–A5.')})}
+  if(i.k=='ultra'){if(!pu.length)E(1,'Falta medir el eco con pulseIn(ECHO, HIGH).');else{const m=modes.find(x=>x.p==echo);if(!m)E(pu[0].l,'Falta pinMode('+echo+', INPUT) para el pin ECHO.');else if(m.m==1)E(m.l,'El pin ECHO recibe el eco: debe ser INPUT, no OUTPUT.')}if(!trigW.length)E(1,'Falta enviar el pulso TRIG con digitalWrite().')}}
+ if(cf.pwm){if(!C('analogWrite').length)E(1,'Usa analogWrite(pin, valor) para modular la salida.');C('analogWrite').forEach(c=>{const p=num(c.a[0]);if(!PWMP.includes(p))E(c.l,'D'+p+' no tiene PWM (~). Usa D3, D5, D6, D9, D10 o D11.')})}
+ if(cf.srv&&!AT.length)E(1,'Falta nombre.attach(pin) en setup() para activar el servo.');
+ const sp=[...C('Serial.print'),...C('Serial.println')];if(sp.length&&!C('Serial.begin').length)E(sp[0].l,'Serial.print sin Serial.begin(9600) en setup().');
+ if(!errs.length&&TESTS[ch]){
+  const beh=sc=>{const h=mkHW({dread:(p,h)=>sc.d?sc.d(p,h):0,aread:(p,h)=>sc.a?sc.a(p,h):0,pulse:(p,h)=>{if(!h.trig)return 0;h.trig=0;return (sc.dist||0)*58}}),env={vars:{...v0},hw:h,l:0,ty:{}};
+   try{for(const x of run(pr.P.setup,env));for(let i=0;i<3;i++)for(const x of run(pr.P.loop,env));}catch(e){E(env.l,'Error de ejecución: '+msg(e));return null}return h};
+  TESTS[ch]({beh,E,o:outPin,ol:(outs[0]||{}).l||1,dl:(dr[0]||{}).l||1,at:AT})}
+ return{errs,pr,outPin,dig,pot,echo,trig}}
+function circ(ch,u){const f=nets(),e=[],c=m=>e.push({l:0,m}),cf=CH[ch],C=cf.C,sg='c'+C.s,col=i=>'c'+i,need=(a,b,m)=>{if(f(a)!=f(b))c(m)};
+ if(ch==1&&!S.swap)c('El motor y el filtro del extractor siguen averiados: pulsa «Reemplazar filtro del extractor».');
+ need('5V','R+','Riel + sin alimentar: cable rojo de 5V al riel +.');
+ need('GND','R-','Riel - sin tierra (referencia común): cable negro de GND al riel -.');
+ if(f('5V')==f('GND'))c('CORTOCIRCUITO entre 5V y GND.');
+ if(u.outPin!=null&&u.outPin>=2&&u.outPin<=13){need('D'+u.outPin,sg,'Falta la señal de salida: cable de D'+u.outPin+' a la columna '+C.s+'.');
+  for(let k=2;k<=13;k++)if(k!=u.outPin&&f('D'+k)==f(sg))c('D'+k+' también está conectado a la señal de salida.')}
+ if(C.tog&&!S.res)c('Falta la resistencia limitadora de 220 Ω (columna '+C.s+' a '+C.a+').');
+ need(col(C.k),'R-','El terminal de tierra de la salida (columna '+C.k+') no llega a GND (riel -).');
+ if(f('5V')==f(sg)||f('5V')==f(col(C.a)))c('5V toca la rama de salida: sin limitación de corriente.');
+ for(const i of cf.inp){const q=i.c;
+  if(i.k=='btn'&&u.dig!=null){const p=u.dig;if(f('D'+p)!=f(col(q[0]))){const w=[1,2,3,4,5,6,7,8,9,10].find(k=>f('D'+p)==f(col(k)));c('Pulsador sin señal: cable de D'+p+' a la columna '+q[0]+'.'+(w?' Ahora está en la columna '+w+' (fila equivocada).':''))}
+   need(col(q[1]),'GND','Pulsador sin tierra: columna '+q[1]+' a GND (riel -).');if(f('D'+p)==f('GND'))c('D'+p+' está en cortocircuito con GND: el pin siempre lee LOW.')}
+  if(i.k=='pir'&&u.dig!=null){need('D'+u.dig,col(q[1]),'Sensor PIR: la salida (columna '+q[1]+') no llega a D'+u.dig+'.');need(col(q[0]),'5V','PIR sin 5V: columna '+q[0]+' al riel +.');need(col(q[2]),'GND','PIR sin GND: columna '+q[2]+' al riel -.')}
+  if(i.k=='pot'){if(u.pot!=null&&u.pot>=14)need('A'+(u.pot-14),col(q[1]),'Terminal central del sensor (columna '+q[1]+') sin conexión a A'+(u.pot-14)+'.');
+   for(let k=2;k<=13;k++)if(f('D'+k)==f(col(q[1])))c('El terminal central del sensor está en D'+k+' (digital): usa una entrada analógica A0–A5.');
+   need(col(q[0]),'5V','Sensor sin 5V: columna '+q[0]+' al riel +.');need(col(q[2]),'GND','Sensor sin GND: columna '+q[2]+' al riel -.')}
+  if(i.k=='ultra'){if(u.trig!=null)need('D'+u.trig,col(q[1]),'TRIG sin conexión: cable de D'+u.trig+' a la columna '+q[1]+'.');if(u.echo!=null)need('D'+u.echo,col(q[2]),'ECHO sin conexión: cable de D'+u.echo+' a la columna '+q[2]+'.');need(col(q[0]),'5V','HC-SR04 sin 5V: columna '+q[0]+' al riel +.');need(col(q[3]),'GND','HC-SR04 sin GND: columna '+q[3]+' al riel -.')}}
+ return e}
+function verify(){const ch=S.cur,a=analyze(ch),seen=new Set(),errs=[...a.errs,...circ(ch,a)].filter(x=>{const k=x.l+x.m;return seen.has(k)?0:seen.add(k)}),warn=[];
+ S.wires.forEach(w=>{if((w.a=='5V'||w.b=='5V')&&w.k!='#e5574f')warn.push('Convención: los cables de 5V van en rojo.');if((w.a=='GND'||w.b=='GND')&&w.k!='#111111')warn.push('Convención: los cables de GND van en negro.')});
+ return{errs,warn:[...new Set(warn)],pr:a.pr}}
+function nets(){const p={};const f=x=>{if(p[x]===undefined)p[x]=x;return p[x]===x?x:(p[x]=f(p[x]))};S.wires.forEach(w=>{const a=f(w.a),b=f(w.b);p[a]=b});return f}
+function ledLvl(){if(!live)return 0;const f=nets(),C=CH[S.cur].C,sg='c'+C.s;if(f('c'+C.k)!=f('GND')||(C.tog&&!S.res)||f('5V')==f('GND')||f('5V')==f(sg))return 0;
+ for(let p=2;p<=13;p++)if(f('D'+p)==f(sg))return lvOf(live.hw,p);return 0}
+
+/* dibujo del circuito */
+const PAL={LED:['#6a2222',[255,220,90]],ARCO:['#1d3a4d',[160,250,255]],BOMBA:['#14323a',[90,200,255]],ALARMA:['#4a2a14',[255,170,60]],FRENO:['#4a1a1a',[255,80,80]],ZUMBADOR:['#3a3414',[255,240,90]],TORRETA:['#3a1a2a',[255,90,150]]};
+function draw(){const ch=S.cur||1,cf=CH[ch],C=cf.C,X=i=>P('c'+i)[0];
+ const dot=(n,x,y,r)=>`<circle class="dt${sel&&sel.n==n&&sel.p[0]==x&&sel.p[1]==y?' sel':''}" data-n="${n}" data-x="${x}" data-y="${y}" cx="${x}" cy="${y}" r="${r}"/>`;
+ let s='<rect x="10" y="6" width="500" height="132" rx="8" fill="#0f3a44" stroke="#1f6b7a"/><text x="20" y="22">ARDUINO UNO</text>';
+ for(let n=2;n<=13;n++){const p=P('D'+n);s+=dot('D'+n,p[0],p[1],6)+`<text x="${p[0]-6}" y="${p[1]-10}">D${n}${PWMP.includes(n)?'~':''}</text>`}
+ ['5V','GND'].forEach(n=>{const p=P(n);s+=dot(n,p[0],p[1],6)+`<text x="${p[0]-8}" y="${p[1]+16}">${n}</text>`});
+ for(let i=0;i<6;i++){const p=P('A'+i);s+=dot('A'+i,p[0],p[1],6)+`<text x="${p[0]-5}" y="${p[1]+16}">A${i}</text>`}
+ s+='<rect x="20" y="152" width="480" height="160" rx="6" fill="#26262a" stroke="#3b3b42"/><line x1="40" y1="172" x2="480" y2="172" stroke="#e5574f55" stroke-width="2"/><line x1="40" y1="196" x2="480" y2="196" stroke="#4f8fe555" stroke-width="2"/><text x="28" y="168">+</text><text x="28" y="200">-</text>';
+ for(let k=0;k<10;k++)s+=dot('R+',60+k*44,172,4)+dot('R-',60+k*44,196,4);
+ for(let i=1;i<=10;i++){const p=P('c'+i);s+=`<rect x="${p[0]-9}" y="224" width="18" height="40" fill="#34343a"/>`+dot('c'+i,p[0],p[1],6)+`<text x="${p[0]-3}" y="309">${i}</text>`}
+ if(ch==1){const g=S.swap,cl=g?'#5fd08a':'#e5574f';s+=`<rect x="385" y="52" width="115" height="62" rx="6" fill="#16222b" stroke="${cl}"/><circle cx="420" cy="84" r="18" fill="none" stroke="#6b7a86" stroke-width="2"/><g stroke="${g?'#9fe8b8':'#9a6a6a'}" stroke-width="4" stroke-linecap="round"><line x1="420" y1="70" x2="420" y2="98"/><line x1="406" y1="84" x2="434" y2="84"/></g><text x="444" y="76">EXTRACTOR</text><text x="444" y="90" style="fill:${cl}">${g?'FILTRO OK':'AVERIADO'}</text><text x="444" y="104">motor+filtro</text>`}
+ const xs=X(C.s),xa=X(C.a),xk=X(C.k),rm=(xs+xa)/2,m=(xa+xk)/2;
+ if(C.tog&&!S.res)s+=`<rect x="${rm-22}" y="256" width="44" height="14" fill="none" stroke="#7d8d9a" stroke-dasharray="3"/><text x="${rm-14}" y="266">R falta</text>`;
+ else s+=`<path d="M${xs} 250V263H${rm-22}M${rm+22} 263H${xa}V250" stroke="#aaa" fill="none" stroke-width="2"/><rect x="${rm-22}" y="256" width="44" height="14" rx="3" fill="#c9a36a"/><rect x="${rm-12}" y="256" width="4" height="14" fill="#b33"/><rect x="${rm-3}" y="256" width="4" height="14" fill="#b33"/><rect x="${rm+6}" y="256" width="4" height="14" fill="#6b3a1a"/><text x="${rm-12}" y="286">220 Ω</text>`;
+ const lv=ledLvl(),pal=PAL[cf.out]||PAL.LED;
+ if(cf.srv){const ang=Math.PI*(1-lv);s+=`<path d="M${xa} 250V268M${xk} 250V268" stroke="#aaa" stroke-width="2"/><rect x="${m-26}" y="266" width="52" height="22" rx="3" fill="#2a3a4a" stroke="#6b7a86"/><circle cx="${m}" cy="266" r="6" fill="#c8d0d8"/><line x1="${m}" y1="266" x2="${m+24*Math.cos(ang)}" y2="${266-24*Math.sin(ang)}" stroke="#e0a84a" stroke-width="4" stroke-linecap="round"/><text x="${m}" y="282" text-anchor="middle" style="fill:#fff">SERVO</text>`}
+ else{const lf=lv>0?`rgb(${pal[1][0]*(.45+.55*lv)|0},${pal[1][1]*(.45+.55*lv)|0},${pal[1][2]*(.45+.55*lv)|0})`:pal[0];
+  s+=`<circle cx="${m}" cy="268" r="40" fill="rgb(${pal[1]})" opacity="${(lv*.4).toFixed(2)}" pointer-events="none"/><path d="M${xa} 250V268M${xk} 250V268" stroke="#aaa" stroke-width="2"/><path d="M${m-22} 280V268A22 18 0 0 1 ${m+22} 268V280Z" fill="${lf}" stroke="#e5574f" stroke-width="2"/><text x="${m}" y="276" text-anchor="middle" style="fill:#fff;font-size:8px">${cf.out}</text><text x="${xa+1}" y="264" style="fill:#fff">+</text><text x="${xk-7}" y="264" style="fill:#fff">-</text>`}
+ for(const i of cf.inp){const q=i.c,a=X(q[0]),b=X(q[1]);
+  if(i.k=='btn'){const pr=ui.pressed;s+=`<path d="M${a} 250V258M${b} 250V258" stroke="#aaa" stroke-width="2"/><rect x="${a-14}" y="258" width="${b-a+28}" height="34" rx="4" fill="#3a3f46" stroke="#6b7a86"/><circle cx="${(a+b)/2}" cy="275" r="${pr?9:12}" fill="${pr?'#e0a84a':'#c8d0d8'}" stroke="#222"/><text x="${a-12}" y="304">${i.lab||'PULSADOR'}</text>`}
+  if(i.k=='pot'){const d=X(q[2]),ang=(-135+270*ui.pot)*Math.PI/180;s+=`<path d="M${a} 250V272H${b-22}M${d} 250V272H${b+22}M${b} 250V254" stroke="#aaa" stroke-width="2" fill="none"/><circle cx="${b}" cy="276" r="22" fill="#2f5d8a" stroke="#6ba6d9" stroke-width="2"/><line x1="${b}" y1="276" x2="${b+16*Math.sin(ang)}" y2="${276-16*Math.cos(ang)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="${b-14}" y="292" style="fill:#fff;font-size:8px">${i.lab||'POT'}</text><text x="${a-8}" y="248">5V</text><text x="${b-4}" y="246">W</text><text x="${d-10}" y="248">GND</text>`}
+  if(i.k=='pir'){const d=X(q[2]);s+=`<path d="M${a} 250V268M${b} 250V258M${d} 250V268" stroke="#aaa" stroke-width="2"/><circle cx="${b}" cy="274" r="18" fill="#e8eef2" stroke="#9fb0bd"/><circle cx="${b}" cy="274" r="8" fill="${ui.pressed?'#ff7a5a':'#9fb0bd'}"/><text x="${b-7}" y="304">PIR</text><text x="${a-8}" y="248">5V</text><text x="${b-8}" y="248">OUT</text><text x="${d-10}" y="248">GND</text>`}
+  if(i.k=='ultra'){const d=X(q[3]),cm=(a+d)/2,nm=['5V','TRG','ECH','GND'];s+=`<path d="${q.map(k=>`M${X(k)} 250V258`).join('')}" stroke="#aaa" stroke-width="2"/><rect x="${a-14}" y="258" width="${d-a+28}" height="34" rx="4" fill="#1e4a6a" stroke="#6ba6d9"/><circle cx="${cm-24}" cy="275" r="10" fill="#c8d0d8"/><circle cx="${cm+24}" cy="275" r="10" fill="#c8d0d8"/><text x="${cm-20}" y="304">HC-SR04</text>`+q.map((k,j)=>`<text x="${X(k)-8}" y="252" style="fill:#fff;font-size:7px">${nm[j]}</text>`).join('')}}
+ let w='';S.wires.forEach((x,i)=>{w+=`<line x1="${x.pa[0]}" y1="${x.pa[1]}" x2="${x.pb[0]}" y2="${x.pb[1]}" stroke="#6b7a86" stroke-width="8" stroke-linecap="round" pointer-events="none"/><line class="wr" data-w="${i}" x1="${x.pa[0]}" y1="${x.pa[1]}" x2="${x.pb[0]}" y2="${x.pb[1]}" stroke="${x.k}" stroke-width="5" stroke-linecap="round"/>`});
+ const ds=s.match(/<circle class="dt[^>]*\/>/g)||[];s=s.replace(/<circle class="dt[^>]*\/>/g,'');$('#sv').innerHTML=s+w+ds.join('');
+ [...document.querySelectorAll('.sw')].forEach(b=>b.classList.toggle('on',b.dataset.k==col))}
+$('#sv').onclick=e=>{const t=e.target;
+ if(t.dataset.w!==undefined){S.wires.splice(+t.dataset.w,1);sel=null;draw();save();return}
+ if(t.dataset.n){const n=t.dataset.n,p=[+t.dataset.x,+t.dataset.y];
+  if(!sel)sel={n,p};else{if(sel.n!=n)S.wires.push({a:sel.n,b:n,pa:sel.p,pb:p,k:col});sel=null;save()}draw()}else{sel=null;draw()}};
+$('#cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='rs'){S.res=!S.res;draw();save()}else if(b.id=='sw'){S.swap=true;toast('Filtro y motor del extractor reemplazados.');draw();save()}else{col=b.dataset.k;draw()}};
+function gutter(){const n=S.code.split('\n').length;$('#gt').innerHTML=Array.from({length:n},(_,i)=>`<span class="${i+1==actL?'ac':errL.includes(i+1)?'er':''}">${i+1}</span>`).join('')}
+function report(){const r=verify();errL=r.errs.map(e=>e.l).filter(Boolean);gutter();
+ $('#dg').innerHTML=(r.errs.length?r.errs.map(e=>`<div class="e">&#10007; ${e.l?'Línea '+e.l+': ':'Circuito: '}${e.m}</div>`).join(''):'<div class="k">&#10003; Código y circuito consistentes.</div>')+r.warn.map(w=>`<div class="wn">&#9888; ${w}</div>`).join('');return r}
+const ser=t=>{const s=$('#sr');s.textContent+=t+'\n';if(s.textContent.length>4000)s.textContent=s.textContent.slice(-3000);s.scrollTop=s.scrollHeight};
+function stopSim(){if(live){clearTimeout(live.t);live=null}actL=0;if(ben){gutter();draw()}}
+function sim(){stopSim();$('#sr').textContent='';ser('Colonia Cero | '+CH[S.cur].short+' (UNO)');
+ const r=report();if(r.errs.length){ser('[ERROR] '+r.errs.length+' problema(s). Revisa el diagnóstico.');return}
+ const inp=CH[S.cur].inp,f=nets;
+ const h=mkHW({
+  dread:(p,h)=>{const g=f();for(const i of inp){const q=i.c;
+    if(i.k=='btn'&&g('D'+p)==g('c'+q[0])&&g('c'+q[1])==g('GND')&&ui.pressed)return 0;
+    if(i.k=='pir'&&g('D'+p)==g('c'+q[1])&&g('c'+q[0])==g('5V')&&g('c'+q[2])==g('GND'))return ui.pressed?1:0}
+   return h.mode[p]==2?1:(Math.random()<.5?1:0)},
+  aread:p=>{const g=f();for(const i of inp){const q=i.c;if(i.k=='pot'&&g('A'+(p-14))==g('c'+q[1])&&g('c'+q[0])==g('5V')&&g('c'+q[2])==g('GND'))return Math.round(ui.pot*1023)}return Math.random()*1024|0},
+  pulse:(p,h)=>{const g=f();let r=0;for(const i of inp){const q=i.c;if(i.k=='ultra'&&g('D'+p)==g('c'+q[2])&&g('c'+q[0])==g('5V')&&g('c'+q[3])==g('GND')){let t=0;for(let k=2;k<=13;k++)if(g('D'+k)==g('c'+q[1]))t=1;if(t&&h.trig)r=Math.round(ui.dist*58)}}h.trig=0;return r}});
+ h.onl=ser;const env={vars:initVars(r.pr.g),hw:h,l:0,ty:{}},pr=r.pr;
+ live={hw:h,t:0,k:0,mn:1,mx:0};
+ const ks=inp.map(i=>i.k).join();
+ ser(ks=='btn'?'Mantén pulsado el botón para validar.':ks=='pir'?'Mantén «Simular movimiento» para validar.':ks=='ultra'?'Acerca el obstáculo (deslizador) por debajo de 30 cm para validar.':ks=='pot,btn'?'Sube la temperatura y presiona SCRAM para validar.':ks=='pot'?'Mueve el deslizador de 0% a 100% para validar.':'');
+ const gen=(function*(){yield*run(pr.P.setup,env);for(;;){yield*run(pr.P.loop,env);yield 40}})();
+ const go=()=>{if(!live)return;let w=30;
+  try{const s=gen.next();w=Math.max(30,(s.value||0)/4)}catch(e){ser('[ERROR] '+msg(e));stopSim();return}
+  actL=env.l;gutter();draw();watch();if(live)live.t=setTimeout(go,w)};
+ go()}
+function watch(){const L=ledLvl(),n=S.cur,ks=CH[n].inp.map(i=>i.k).join();live.mn=Math.min(live.mn,L);live.mx=Math.max(live.mx,L);
+ if(n==1){if(L>.5)live.k++;if(live.k>=10)ok()}
+ else if(ks=='btn'){if(ui.pressed&&L>0&&live.hw.n>0)ok()}
+ else if(ks=='pir'){if(ui.pressed&&L>0)ok()}
+ else if(ks=='pot,btn'){if(live.mx>=.9&&ui.pressed&&ui.pot>.8&&L==0)ok()}
+ else if(live.mx>=.9&&live.mn<=.1)ok()}
+const DONE={1:'Capítulo 1 reparado: extractor y piloto de emergencia operativos. El oxígeno se recupera.',2:'Capítulo 2 reparado: telemetría activa. Ya puedes grabar diarios en el terminal.',3:'Capítulo 3 reparado: red eléctrica estable. Laboratorio Ambiental habilitado.',
+4:'Capítulo 4 reparado: el laboratorio vigila el aire. Las tormentas se anuncian antes.',5:'Capítulo 5 reparado: riego automático. Los bancales rebrotan en 30 s.',6:'Capítulo 6 reparado: el taller duplica la producción de resistencias y LED.',
+7:'Capítulo 7 reparado: el rover del hangar funciona. Te mueves más rápido en la superficie.',8:'Capítulo 8 reparado: la torre transmite. Tus diarios calman más (-35 de locura).',9:'Capítulo 9 reparado: las torretas protegen la esclusa y las mordidas duelen la mitad.',
+10:'Capítulo 10 reparado: el núcleo late estable. Algo bajo el reactor lo nota.',11:'Cuchillo electro-térmico fabricado. Úsalo con E contra las criaturas del exterior.'};
+function ok(){const n=S.cur;stopSim();ser('[OK] Capítulo '+n+' validado.');S['ch'+n]=true;if(n<=10)S.lights[n-1]=true;note('rep',REPN[n]);S.mad=Math.max(0,S.mad-15);mapKey='';hud();save();
+ toast(DONE[n]);
+ if(n==10)nq.push({title:'COLONIA CERO · FINAL',t:'El Núcleo del Reactor late estable. Bajo el suelo, la puerta golpea siete veces y se queda quieta. Entiendes entonces que no vendrá ninguna nave, que la Tierra escucha en silencio y que cada luz que enciendes, cada motor que repones y cada diario que grabas mantiene cerrada la puerta de los Primordiales. No fuiste el único superviviente: fuiste el único elegido para quedarte. Sigues despierto, y la colonia sigue encendida.<br><br><i>Fin de la historia principal. Puedes seguir explorando, fabricando y escribiendo diarios.</i>'});
+ setTimeout(closeBench,1800)}
+function bindCtl(){const b=$('#bpr');if(b){const on=v=>e=>{e.preventDefault();ui.pressed=v;draw()};b.onpointerdown=on(true);b.onpointerup=on(false);b.onpointerleave=on(false);b.onpointercancel=on(false)}
+ const p=$('#pot');if(p)p.oninput=()=>{ui.pot=p.value/100;$('#pv').textContent=p.value+'%';draw()}
+ const d=$('#dist');if(d)d.oninput=()=>{ui.dist=+d.value;$('#dv').textContent=d.value+' cm';draw()}}
+function openBench(n){S.cur=n;const b=S.B[n]||(S.B[n]=FRESH(n)),cf=CH[n];S.wires=b.wires;S.res=b.res;S.code=b.code;S.swap=!!b.swap;ben=true;$('#bench').hidden=false;$('#btl').textContent=cf.title;$('#cd').value=S.code;
+ $('#cl').innerHTML=COLS.map(c=>`<button class="sw" data-k="${c[0]}" title="${c[1]}" style="background:${c[0]}"></button>`).join('')+(cf.C.tog?'<button id="rs">Resistencia 220 Ω: poner / quitar</button><button id="sw">Reemplazar filtro del extractor</button>':'');
+ $('#ctl').innerHTML=cf.inp.map(i=>i.k=='btn'?'<button id="bpr">'+(n==10?'Presionar SCRAM (mantener)':'Presionar pulsador físico (mantener)')+'</button>':i.k=='pir'?'<button id="bpr">Simular movimiento (mantener)</button>':i.k=='pot'?'<label>'+(i.lab=='TEMP'?'Temperatura':i.lab=='HUMEDAD'?'Humedad del suelo':'Potenciómetro')+' <input type="range" id="pot" min="0" max="100" value="50"> <span id="pv">50%</span></label>':'<label>Distancia del obstáculo <input type="range" id="dist" min="2" max="200" value="100"> <span id="dv">100 cm</span></label>').join(' ');
+ ui={pressed:false,pot:.5,dist:100};bindCtl();sel=null;errL=[];actL=0;
+ $('#sr').textContent='Pulsa Probar circuito para simular.\n';$('#dg').innerHTML='<div class="wn">Avería: '+AV[n]+'</div>';gutter();draw()}
+function closeBench(){stopSim();if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};S.cur=0;ben=false;$('#bench').hidden=true;sel=null;Object.keys(K).forEach(k=>K[k]=false);save()}
+$('#bx').onclick=closeBench;$('#bsm').onclick=sim;$('#bvf').onclick=report;
+$('#brs').onclick=()=>{S.code=CODES[S.cur];$('#cd').value=S.code;errL=[];gutter();save()};
+$('#cd').oninput=e=>{S.code=e.target.value;errL=[];gutter();save()};
+$('#cd').onscroll=e=>{$('#gt').scrollTop=e.target.scrollTop};
+$('#bcp').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);toast('Código copiado.')}catch(e){$('#cd').select();document.execCommand('copy');toast('Código copiado.')}};
+/* ---------- Manual de campo ---------- */
+let manOpen=false,manPrev=false,manCur='i1';
+const T_=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+const MAN=[
+{id:'i1',g:'Fundamentos',t:'Electricidad en 5 minutos',h:`<ul><li><b>Voltaje (V)</b>: la presión que empuja la electricidad. Arduino usa <b>5 V</b>.</li><li><b>Corriente (I)</b>: cuánta carga fluye. Un LED necesita 10–20 mA.</li><li><b>Resistencia (R, Ω)</b>: lo que frena la corriente.</li><li><b>Ley de Ohm</b>: V = I × R, es decir R = V / I. <b>Potencia</b>: P = V × I (calor).</li><li><b>Circuito</b>: camino cerrado 5 V → componente → GND. Si está abierto no circula nada.</li><li><b>GND (tierra)</b>: referencia de 0 V. Todos los componentes deben compartirla (<b>tierra común</b>). Si algo no responde, casi siempre falta GND.</li><li><b>Cortocircuito</b>: 5 V directo a GND. Corriente enorme y calor.</li></ul><p><b>Por qué un LED lleva resistencia:</b> el LED cae unos 2 V; la resistencia absorbe los otros 3 V. Con 20 mA: R = 3 / 0,02 = 150 Ω. Se usa <b>220 Ω</b> (rojo-rojo-marrón): unos 14 mA, brilla bien y no se quema.</p>`},
+{id:'i2',g:'Fundamentos',t:'Protoboard y cables',h:`<ul><li><b>Riel + y riel −</b>: dos líneas que recorren la placa. Conecta <b>5V → riel +</b> (cable rojo) y <b>GND → riel −</b> (cable negro).</li><li><b>Columnas 1 a 10</b>: todos los agujeros de una columna están unidos. Dos cables en la misma columna están conectados entre sí.</li><li><b>Cables</b>: clic en un punto y luego en otro. Clic sobre un cable para quitarlo.</li><li><b>Colores</b>: rojo = 5 V, negro = GND, verde o ámbar = señal.</li></ul><p>Un cable en la columna equivocada es la avería más común: cuenta las columnas con calma.</p>`},
+{id:'i3',g:'Fundamentos',t:'Arduino Uno: pines',h:T_(['Pines','Función'],[['<b>D2–D13</b>','Digitales: <code>HIGH</code> (5 V) o <code>LOW</code> (0 V). Entrada o salida.'],['<b>D3, D5, D6, D9, D10, D11 (~)</b>','Digitales con <b>PWM</b>: admiten <code>analogWrite</code>.'],['<b>A0–A5</b>','Entradas analógicas: leen 0–5 V como 0–1023.'],['<b>5V / GND</b>','Alimentación y tierra.']])+`<p>Un pin entrega como máximo ~20 mA: sirve para un LED, nunca para un motor directo (usa transistor o relé).</p><p><b>PWM</b>: <code>analogWrite(pin, 0..255)</code> enciende y apaga el pin muy rápido. 0 = apagado, 128 = mitad, 255 = máximo.</p>`},
+{id:'i4',g:'Fundamentos',t:'Componentes',h:T_(['Componente','Qué hace','Cómo se conecta'],[['LED','Se enciende al pasar corriente. Tiene polaridad (+ y −).','Señal → resistencia → <b>+</b>; <b>−</b> → GND'],['Resistencia 220 Ω','Limita la corriente.','En serie con el LED'],['Pulsador','Conecta dos puntos al pulsarlo.','Un lado al pin, el otro a GND'],['Potenciómetro / sensor analógico','Resistencia variable (temperatura, humedad).','Pata 1 → 5 V, <b>central → A0–A5</b>, pata 3 → GND'],['HC-SR04','Mide distancia con eco.','5V, TRIG, ECHO, GND'],['Sensor PIR','Da HIGH con movimiento.','5V, OUT (señal), GND'],['Zumbador','Suena con <code>tone()</code>.','Señal → resistencia → zumbador → GND'],['Servo','Gira de 0° a 180°.','Librería <code>Servo</code> y <code>attach</code>'],['Relé / Motor DC','Interruptor eléctrico / motor.','Se fabrican en el Fabricador']])},
+{id:'i5',g:'Fundamentos',t:'Arduino en C++: lo esencial',h:`<pre>const int LED = 7;        // constante: nombre de un pin
+
+void setup() {            // UNA vez al inicio
+  Serial.begin(9600);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {             // se repite siempre
+  digitalWrite(LED, HIGH);
+  delay(500);
+  digitalWrite(LED, LOW);
+  delay(500);
+}</pre><p>Cada instrucción termina en <code>;</code>. Los comentarios empiezan con <code>//</code>.</p>`+T_(['Función','Para qué sirve'],[['<code>pinMode(p, OUTPUT)</code>','El pin entrega señal (LED, zumbador, bomba)'],['<code>pinMode(p, INPUT)</code>','El pin lee señal (PIR, ECHO)'],['<code>pinMode(p, INPUT_PULLUP)</code>','Lee y se mantiene en HIGH (pulsadores)'],['<code>digitalWrite(p, HIGH/LOW)</code>','Pone el pin a 5 V o 0 V'],['<code>digitalRead(p)</code>','Lee HIGH o LOW'],['<code>analogRead(A0)</code>','Lee 0 a 1023'],['<code>analogWrite(p, 0..255)</code>','PWM, solo pines con ~'],['<code>map(x,a,b,c,d)</code>','Convierte x del rango a..b al c..d'],['<code>delay(ms)</code>, <code>delayMicroseconds(us)</code>','Pausas'],['<code>Serial.begin(9600)</code>, <code>Serial.println(x)</code>','Monitor Serial'],['<code>tone(p, hz)</code>, <code>noTone(p)</code>','Tono (usa 300–3000 Hz)'],['<code>pulseIn(p, HIGH)</code>','Duración de un pulso (µs)'],['<code>s.attach(p)</code>, <code>s.write(0..180)</code>','Servo']])+`<pre>int valor = analogRead(A0);
+int brillo = map(valor, 0, 1023, 0, 255);
+if (brillo &gt; 200) {
+  digitalWrite(7, HIGH);
+} else if (brillo &gt; 100) {
+  digitalWrite(7, LOW);
+} else {
+  digitalWrite(7, LOW);
+}</pre><p>Comparadores: <code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>; combinar con <code>&amp;&amp;</code> (y) y <code>||</code> (o). Ojo: <code>=</code> asigna y <code>==</code> compara. Los <code>int</code> descartan decimales.</p><p><b>Lógica invertida:</b> un pulsador a GND con <code>INPUT_PULLUP</code> lee HIGH en reposo y <b>LOW al pulsarlo</b>. Con solo <code>INPUT</code> el pin queda <b>flotante</b> y lee valores al azar.</p><p><b>El simulador no admite</b> bucles <code>for</code>/<code>while</code>, funciones propias ni arreglos. No hacen falta.</p>`},
+{id:'i6',g:'Fundamentos',t:'Método: las 5 comprobaciones',h:`<ol><li><b>Energía</b>: ¿cable rojo de 5V al riel +?</li><li><b>Tierra común</b>: ¿cable negro de GND al riel −? Muchas averías se resuelven solo con esto.</li><li><b>Señal</b>: ¿el cable del pin llega a la columna correcta, y es el mismo pin que usa el código?</li><li><b>Configuración</b>: ¿pinMode correcto (OUTPUT salidas, INPUT_PULLUP pulsadores, INPUT PIR y ECHO)? ¿Serial.begin si usas Serial?</li><li><b>Lógica y escala</b>: ¿comparador correcto? ¿map con 0–255 (brillo) o 0–180 (servo)?</li></ol><p>El diagnóstico revisa primero sintaxis y pines, luego el cableado y por último el <b>comportamiento simulado</b> en distintas situaciones. Los mensajes «Línea N» son del código; los de «Circuito», del cableado. Usa el Monitor Serial para ver qué lee el programa.</p>`},
+{id:'j1',g:'La base',t:'Fabricador y materiales',h:`<p>Pulsa <b>F</b> para abrir el Fabricador.</p>`+T_(['Componente','Coste','Se aprende'],[['Resistencia 220 Ω','1 carbono + 1 cobre','Inicio'],['LED','1 silicio + 1 cobre','Inicio'],['Sensor ambiental','1 silicio + 1 metal + 1 cobre','Cap. 2'],['Motor DC','2 cobre + 1 imán + 1 metal','Cap. 3'],['Relé de protección','1 imán + 1 cobre + 1 metal','Cap. 3']])+`<p><b>Materiales:</b> en la superficie (vetas de metal, cobre, imán y carbono; rebrotan a los 2 días de juego; los cristales dan silicio), en los contenedores de cada sala (destello amarillo, E, cada 2 días) y al abatir criaturas.</p><p><b>Usos:</b> resistencia + LED reparan las <b>luces</b> (E en el cuadro de luces junto a la consola); el sensor avisa de tormentas 30 s antes; el relé refuerza la red (consola de Energía, hasta 3); el motor se instala como bomba de riego (consola del Invernadero). El cuchillo requiere el Cap. 3 y 2 muestras de cristal, en el banco izquierdo del Taller.</p>`},
+{id:'j2',g:'La base',t:'Supervivencia y tormentas',h:`<ul><li><b>Oxígeno</b>: estable al inicio; tras ~45 s el filtro se degrada. Repara el Cap. 1.</li><li><b>Comida</b>: baja despacio. E junto a un bancal del Invernadero: +20 (rebrota en 60 s; 30 s con riego).</li><li><b>Locura</b>: sube con el tiempo y la noche. Graba diarios en la Sala de Control (−25, −35 con la Torre). Al 100 % pierdes el control y sabotas algo.</li><li><b>Tormentas</b> (frías o de radiación): pueden quemar luces. La <b>red</b> (%) sube con luces reparadas, el Cap. 3 y los relés; cuanto más alta, menos daño.</li><li><b>Criaturas</b>: de noche y en tormentas de radiación. El cuchillo (E) las abate; las torretas del Cap. 9 protegen la esclusa.</li></ul>`},
+{id:'j3',g:'La base',t:'Errores frecuentes',h:T_(['Mensaje','Qué hacer'],[['Riel − sin tierra','Cable negro de GND al riel −'],['Riel + sin alimentar','Cable rojo de 5V al riel +'],['INPUT deja el pin flotante','Usa <code>INPUT_PULLUP</code>'],['Falta pinMode(pin, OUTPUT)','Añádelo en <code>setup()</code>'],['D8 no tiene PWM (~)','Usa D3, D5, D6, D9, D10 o D11'],['analogRead solo acepta A0–A5','Cambia a una entrada analógica'],['Sin presionar, la salida se activa','Lógica invertida: compara con <code>LOW</code>'],['Terminal central… sin conexión a A…','Cable de la columna central al pin A del código'],['Cortocircuito con GND','El cable de señal no debe tocar la columna de GND'],['Falta nombre.attach(pin)','<code>servo.attach(9);</code> en setup'],['Serial.print sin Serial.begin','<code>Serial.begin(9600);</code>'],['Falta ; al final','Cada instrucción termina en <code>;</code>'],['No frena / Frena tarde','<code>cm &lt; 30</code> y <code>duracion / 58</code>']])},
+{id:'j4',g:'La base',t:'Referencia rápida',h:`<pre>SALIDA digital     pinMode(p, OUTPUT);       digitalWrite(p, HIGH);
+ENTRADA pulsador   pinMode(p, INPUT_PULLUP); if (digitalRead(p) == LOW)
+ENTRADA PIR/ECHO   pinMode(p, INPUT);        digitalRead(p)
+SENSOR analógico   analogRead(A0);           // 0..1023
+ESCALAR            map(v, 0, 1023, 0, 255);  // brillo
+                   map(v, 0, 1023, 0, 180);  // servo
+PWM (pines con ~)  analogWrite(9, 0..255);
+SERVO              s.attach(9); s.write(0..180);
+SONIDO             tone(p, 1000); noTone(p);
+DISTANCIA          cm = pulseIn(ECHO, HIGH) / 58;
+SERIAL             Serial.begin(9600); Serial.println(x);</pre><p>PWM = 3, 5, 6, 9, 10, 11 · Analógicos = A0–A5 · Digitales = D2–D13.</p>`},
+{id:'j5',g:'La base',t:'Glosario',h:`<ul><li><b>ADC</b>: convierte un voltaje (0–5 V) en un número (0–1023).</li><li><b>Ánodo / cátodo</b>: patas + y − del LED.</li><li><b>Flotante</b>: pin sin referencia; lee al azar.</li><li><b>Pull-up</b>: resistencia que mantiene el pin en HIGH.</li><li><b>PWM</b>: señal que se enciende y apaga rápido para simular valores intermedios.</li><li><b>SCRAM</b>: parada de emergencia de un reactor.</li><li><b>Tierra común</b>: todos comparten el mismo GND.</li></ul>`}];
+const MCH=[
+{n:1,t:'Cap. 1 · Bahía (soporte vital)',k:'salida digital y resistencia limitadora.',p:'Mira el módulo EXTRACTOR del banco. ¿Tiene resistencia el LED? ¿Llega su pata − a GND? ¿Qué pinMode necesita un LED y qué valor lo enciende?',s:'<p><b>Cableado:</b> D7 → col. 3; resistencia 220 Ω entre col. 3 y col. 5; LED + en col. 5 y − en col. 6; col. 6 → riel −; GND → riel −; 5V → riel +. Pulsa «Reemplazar filtro del extractor».</p><pre>pinMode(LED_EMERGENCIA, OUTPUT);\ndigitalWrite(LED_EMERGENCIA, HIGH);</pre>'},
+{n:2,t:'Cap. 2 · Sala de Control',k:'entrada digital con pulsador e INPUT_PULLUP.',p:'Un pulsador sin referencia lee al azar: ¿qué modo de pin lo evita? En ese modo, pulsado = LOW. Cuenta bien la columna del cable del pulsador.',s:'<p><b>Cableado:</b> D2 → col. 1; col. 2 → riel −; GND → riel −. LED: D13 → col. 5, LED + col. 7 y − col. 8, col. 8 → riel −.</p><pre>pinMode(BOTON, INPUT_PULLUP);\nif (digitalRead(BOTON) == LOW) {\n  digitalWrite(LED_TX, HIGH);\n  Serial.println("Enlace establecido");\n} else {\n  digitalWrite(LED_TX, LOW);\n}</pre>'},
+{n:3,t:'Cap. 3 · Sala de Energía',k:'entrada analógica, map y PWM.',p:'El potenciómetro lleva 5V y GND en los extremos y la señal en el central. La salida gradual solo funciona en pines con ~. analogRead da 0–1023 y analogWrite espera 0–255.',s:'<p><b>Cableado:</b> col. 1 → riel +, col. 2 (central) → A0, col. 3 → riel −; D9 → col. 5, LED + col. 7 y − col. 8, col. 8 → riel −; GND → riel −.</p><pre>int valor = analogRead(POT);\nint brillo = map(valor, 0, 1023, 0, 255);\nanalogWrite(LED_PWM, brillo);</pre>'},
+{n:4,t:'Cap. 4 · Laboratorio (temperatura)',k:'leer un sensor y activar una alarma por umbral.',p:'Compara la entrada analógica del código con la cableada. La alarma debe sonar con calor, no con frío. ¿Qué modo necesita un pin que enciende una alarma?',s:'<p><b>Cableado:</b> sensor col. 1 → riel +, col. 2 → A1 (la del código), col. 3 → riel −; D7 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>pinMode(ALARMA, OUTPUT);\nint temp = map(analogRead(SENSOR), 0, 1023, 0, 60);\nif (temp &gt; 40) { digitalWrite(ALARMA, HIGH); }\nelse { digitalWrite(ALARMA, LOW); }</pre>'},
+{n:5,t:'Cap. 5 · Invernadero (riego)',k:'sensor de humedad y decisión de riego.',p:'La tierra seca da valores bajos: decide qué lado del umbral activa la bomba. Cuenta la columna del cable de la bomba y revisa la entrada analógica del código.',s:'<p><b>Cableado:</b> sensor col. 1 → riel +, col. 2 → A2, col. 3 → riel −; bomba D8 → col. 5 (no col. 6); col. 8 → riel −; GND → riel −.</p><pre>if (humedad &lt; 400) { digitalWrite(BOMBA, HIGH); }\nelse { digitalWrite(BOMBA, LOW); }</pre>'},
+{n:6,t:'Cap. 6 · Taller (servo)',k:'salida de ángulo con la librería Servo.',p:'Un servo debe activarse en setup antes de moverse. El map debe acabar en el ángulo máximo del servo. Comprueba que el pin del código sea el del cable.',s:'<p><b>Cableado:</b> potenciómetro col. 2 → A0; servo D9 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>brazo.attach(9);                              // en setup\nint angulo = map(valor, 0, 1023, 0, 180);\nbrazo.write(angulo);</pre>'},
+{n:7,t:'Cap. 7 · Hangar (ultrasonido)',k:'medir distancia con un pulso y su eco.',p:'TRIG envía el pulso (salida) y ECHO lo recibe (entrada). Comprueba que los cables no estén cruzados. El sonido tarda 58 µs por cm (ida y vuelta). ¿Debe frenar con cerca o con lejos?',s:'<p><b>Cableado:</b> HC-SR04 col. 1 = 5V → riel +, col. 2 = TRIG ← D9, col. 3 = ECHO ← D10, col. 4 → riel −; freno D7 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>pinMode(TRIG, OUTPUT);\npinMode(ECHO, INPUT);\ndigitalWrite(TRIG, LOW);  delayMicroseconds(2);\ndigitalWrite(TRIG, HIGH); delayMicroseconds(10);\ndigitalWrite(TRIG, LOW);\nlong duracion = pulseIn(ECHO, HIGH);\nint cm = duracion / 58;\nif (cm &lt; 30) { digitalWrite(FRENO, HIGH); }</pre>'},
+{n:8,t:'Cap. 8 · Torre (telégrafo)',k:'pulsador y zumbador con tone().',p:'Mismo patrón que la consola de comunicaciones, con tone/noTone en lugar de un LED. Revisa el pull-up, la lógica invertida y la columna del cable.',s:'<p><b>Cableado:</b> D2 → col. 1; col. 2 → riel −; zumbador D8 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>pinMode(TELEGRAFO, INPUT_PULLUP);\nif (digitalRead(TELEGRAFO) == LOW) {\n  tone(ZUMBADOR, 1000);\n  Serial.println("TX");\n} else {\n  noTone(ZUMBADOR);\n}</pre>'},
+{n:9,t:'Cap. 9 · Defensas (PIR y torreta)',k:'entrada digital sin pull-up y servo.',p:'El PIR es una entrada y da HIGH con movimiento (sin lógica invertida). La torreta necesita attach. La salida del PIR va a su columna central.',s:'<p><b>Cableado:</b> PIR col. 1 → riel +, col. 2 (OUT) ← D3, col. 3 → riel −; alarma D7 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>torreta.attach(9);               // en setup\npinMode(PIR, INPUT);\nif (digitalRead(PIR) == HIGH) {\n  torreta.write(90);\n  digitalWrite(ALARMA, HIGH);\n} else {\n  torreta.write(0);\n  digitalWrite(ALARMA, LOW);\n}</pre>'},
+{n:10,t:'Cap. 10 · Núcleo (temperatura y SCRAM)',k:'combinar dos entradas y fijar prioridades.',p:'Un botón de emergencia debe evaluarse primero, antes que la alarma automática: usa else if. El botón necesita pull-up y su pata a tierra.',s:'<p><b>Cableado:</b> sensor col. 2 → A0 (col. 1 → riel +, col. 3 → riel −); SCRAM: D2 → col. 9, col. 10 → riel −; alarma D7 → col. 5; col. 8 → riel −; GND → riel −.</p><pre>pinMode(SCRAM, INPUT_PULLUP);\nint temp = map(analogRead(SENSOR), 0, 1023, 0, 100);\nif (digitalRead(SCRAM) == LOW) {\n  digitalWrite(ALARMA, LOW);\n  Serial.println("SCRAM");\n} else if (temp &gt; 70) {\n  digitalWrite(ALARMA, HIGH);\n} else {\n  digitalWrite(ALARMA, LOW);\n}</pre>'},
+{n:11,t:'Taller · Cuchillo eléctrico',k:'gatillo con pull-up y salida PWM.',p:'Mismo patrón del gatillo con pull-up y lógica invertida, pero la salida debe ser PWM y llegar a 255 al presionar.',s:'<p><b>Cableado:</b> D2 → col. 1; col. 2 → riel −; electrodo D9 (con ~) → col. 5; col. 8 → riel −; GND → riel −.</p><pre>pinMode(BOTON, INPUT_PULLUP);\nif (digitalRead(BOTON) == LOW) { analogWrite(ELECTRODO, 255); }\nelse { analogWrite(ELECTRODO, 0); }</pre>'}];
+const MI=[...MAN,...MCH.map(c=>({id:'c'+c.n,g:'Capítulos',t:c.t,c}))];
+const manBody=it=>'<h3>'+it.t+'</h3>'+(it.c?'<p><b>Concepto:</b> '+it.c.k+'</p><p><b>Avería:</b> '+AV[it.c.n]+'</p><details><summary>Pista (sin spoilers)</summary><p>'+it.c.p+'</p></details><details><summary>Solución: cableado y código</summary>'+it.c.s+'</details>':it.h);
+function manNav(q){q=(q||'').toLowerCase().trim();const its=MI.filter(it=>!q||(it.t+' '+(it.c?it.c.k+' '+it.c.p+' '+it.c.s:it.h)).replace(/<[^>]+>/g,' ').toLowerCase().includes(q));let g='',o='';
+ its.forEach(it=>{if(it.g!=g){g=it.g;o+='<div class="mg">'+g+'</div>'}o+=`<button data-m="${it.id}" class="${it.id==manCur?'on':''}">${it.t}</button>`});
+ $('#mn').innerHTML=o||'<span class="hint">Sin resultados.</span>';return its}
+function manShow(id){manCur=id;const it=MI.find(x=>x.id==id)||MI[0];$('#ma').innerHTML=manBody(it);$('#ma').scrollTop=0;manNav($('#mq').value)}
+function openMan(sec){if(ep||manOpen)return;manPrev=ben;ben=true;manOpen=true;Object.keys(K).forEach(k=>K[k]=false);$('#man').hidden=false;$('#mq').value='';manShow(sec||(S.cur?'c'+S.cur:manCur))}
+function closeMan(){manOpen=false;$('#man').hidden=true;ben=manPrev&&!!(S.cur||loreOpen||fabOpen)}
+$('#mn').onclick=e=>{const b=e.target.closest('button');if(b)manShow(b.dataset.m)};
+$('#mq').oninput=()=>{const r=manNav($('#mq').value);if(r.length&&!r.some(x=>x.id==manCur))manShow(r[0].id)};
+$('#mx').onclick=closeMan;$('#bm2').onclick=()=>openMan();$('#bman').onclick=()=>openMan('c'+S.cur);
+hud();requestAnimationFrame(loop);
+if(!S.seen)showLore('COLONIA CERO','Año 3 de la misión. Colonia Cero dejó de transmitir hace once meses. Despiertas solo en la Bahía de Llegada: las luces parpadean, los sistemas fallan uno tras otro y no sabes por qué. Hay marcas en las paredes que no figuran en los planos.<br><br>Repara la base, cuida tu oxígeno, tu comida y tu cordura. Y anota todo lo que encuentres.<br><br>En tu muñeca llevas el Fabricador (tecla F): ensambla componentes a partir de materiales en bruto, y recuerdas cómo hacerlos.<br><br>El Manual de campo (tecla M) explica la electrónica y el código que necesitas, con pistas y soluciones.',()=>{S.seen=1;note('ev','Aterrizaje en Colonia Cero. Objetivo: restablecer los sistemas de la base.');save()});
+</script></body></html>
