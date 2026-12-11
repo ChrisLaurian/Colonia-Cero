@@ -331,7 +331,7 @@ const WIRES={1:()=>[wire('D5','c3','#e0a84a'),wire('5V','R+','#e5574f')],
 11:()=>[wire('D2','c1','#5fd08a'),wire('5V','R+','#e5574f'),wire('D8','c5','#e0a84a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')]};
 const FRESH=n=>({wires:WIRES[n](),res:false,code:CODES[n],swap:false});
 const avail=n=>n==1||S['ch'+(n-1)];
-const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
+const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,thk:0,rmu:0,thn:0,mul:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
 function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),ben=false;
@@ -341,7 +341,7 @@ const dk=document.createElement('canvas');dk.width=W;dk.height=H;const kx=dk.get
 const dusk=()=>{const p=(S.t%DAY)/DAY;return (1-Math.cos(p*6.2831853))/2};
 const night=()=>dusk()>=.5;
 const SIGS=['✦ ☽ ✦','◈ ⟁ ◈','⁂ ✶ ⁂','⟁ ✧ ⟁','☍ ◬ ☍','✷ ⸎ ✷','❖ † ❖','✶ ✕ ✶'];
-let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,3200)}
+let tt=0,ltM=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;ltM=Date.now();clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,3200)}
 
 /* ---------- HUD ---------- */
 let mapKey='',lgK=null;
@@ -369,6 +369,10 @@ function tick(){
  if(!ben&&!ep&&!S.anaOn&&!S.anaLost&&S.ne>=1)spawnAna();
  if(S.anaOn){const ns=S.mad>=90?3:S.mad>=72?2:S.mad>=45?1:0;if(ns>S.anaSt){S.anaSt=ns;if(ns>=3)loseAna('mad');else{toast(ns==1?'Ana camina cada vez más atrás.':'Ana ha dejado de responder.');note('ev','Ana: '+(ns==1?'se distancia.':'deja de responder.'))}}}
  if(!ben&&!ep)loopCheck();
+ if(!ben&&!ep&&!S.thk)S.thk=S.t+18;
+ if(!ben&&!ep&&S.t>=S.thk)S.thk=S.t+(think()?55+(Math.random()*45|0):20);
+ if(!ben&&!ep&&!S.rmu)S.rmu=S.t+75;
+ if(!ben&&!ep&&S.t>=S.rmu)S.rmu=S.t+(muse()?120+(Math.random()*100|0):25);
  if(nq.length&&!ben&&!ep){const n=nq.shift();showLore(n.title||('Registro perdido · '+n.a),(n.title?'':'<i>Recuperado de los archivos de la base.</i><br><br>')+n.t)}
  hud();if(S.t%3==0)save()}
 setInterval(tick,1000);
@@ -456,6 +460,46 @@ function talkAna(){if(!S.anaOn){toast('Ana ya no está.');return}const st=S.anaS
 function loseAna(reason){S.anaOn=0;S.anaLost=1;S.anaSt=3;ANA=null;S.mad=Math.min(100,S.mad+12);S.mat.silicio+=1;S.crep=S.t+2;hud();save();
  if(reason=='beast'){note('ev','Una criatura alcanzó a Ana.');showLore('Ana','La criatura pasa por encima de ella antes de que puedas reaccionar. No hay grito.<br><br>Cuando el polvo se posa solo queda su traje, erguido, mirando al este, igual que los dos que perdieron en la llanura roja.<br><br>Recoges un fragmento de cristal que llevaba. <i>Locura +12.</i>')}
  else{note('ev','Ana ha desaparecido.');showLore('Ana','Te giras y Ana no está. No la has oído marchar.<br><br>Junto a la esclusa encuentras su traje doblado con cuidado y una única huella que se aleja hacia el este. La puerta sigue abierta.<br><br><i>Locura +12.</i>')}}
+/* ---------- Voz interior: qué hacer y qué siente ---------- */
+const monLit=()=>S.pc.filter(x=>/^m\d/.test(x)).length;
+const THINK=[
+{c:()=>!S.ch1,t:'Soporte vital. El extractor y su filtro se degradan. Si no lo reparo, el aire se me va solo. Está en la Bahía, y tiene que ser lo primero.'},
+{c:()=>!S.ch2,t:'La consola de comunicaciones sigue muerta. Sin ella no puedo transmitir el diario, y el diario es lo único que me ordena la cabeza.'},
+{c:()=>!S.ch3,t:'La energía no está regulada. Todo lo que construya aquí va a fallar hasta que arregle el regulador.'},
+{c:()=>!S.pc.includes('out'),t:'No he pisado el exterior. Y todo lo que me falta está ahí fuera: metal, cobre, cristal. Y las respuestas.'},
+{c:()=>S.ch3&&S.sm<2&&!S.ch11,t:'Para el cuchillo necesito dos muestras de cristal. El cristal está fuera, en la planicie y en las cuevas.'},
+{c:()=>S.ch3&&S.sm>=2&&!S.ch11,t:'Ya tengo cristal. Puedo fabricar el cuchillo en el Taller... y aprender a no quedarme quieto cuando algo se acerque.'},
+{c:()=>S.inv.res<1||S.inv.led<1,t:'Me falta una resistencia o un LED para las luces de la sala. No se compran: se fabrican, y para fabricarlos hay que sacar material de fuera.'},
+{c:()=>S.ne<2&&S.ch2,t:'Debería escribir un diario. Hablarle a la Tierra... aunque la señal tarde lo que tarde en contestar.'},
+{c:()=>!S.pc.includes('m0'),t:'Las vetas del suelo están demasiado rectas para ser naturales. Hay monolitos fuera. Uno de ellos debería leerlo.'},
+{c:()=>S.nt.length<10,t:'Los archivos de la base están incompletos. Cada capítulo que reparo destapa un registro perdido. Debería repararlos todos, aunque no me guste lo que cuenten.'},
+{c:()=>monLit()<6,t:'Van seis monolitos. Cada uno me enseña algo del mundo y algo de mí que preferiría no haber sabido.'},
+{c:()=>!S.ch10,t:'Todavía queda un capítulo. Siempre queda uno. Reparar es lo único que mantiene la puerta cerrada. O lo que la abre.'},
+{c:()=>true,t:'La base aguanta. Por ahora. Seguiré reparando: es lo que hago. Es lo que llevo haciendo desde antes de recordar.'}];
+function canSpeak(){return Date.now()-ltM>6500}
+function think(){if(!canSpeak())return false;const m=THINK.filter(e=>e.c());if(!m.length)return true;const i=(S.thn||0)%m.length;S.thn=(S.thn||0)+1;
+ const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t);return true}
+const MUSE=[
+{c:()=>OUT&&zone=='cave',t:'Aquí abajo el aire está quieto y tibio. Como respirar dentro de una boca.'},
+{c:()=>OUT&&S.storm&&S.storm.k=='rad',t:'La tormenta me llena el traje de chispas. Mañana me saldrán glifos en la piel, como a los otros.'},
+{c:()=>OUT&&night(),t:'De noche la llanura respira. Y yo no debería saber eso.'},
+{c:()=>OUT&&dusk()>=.35,t:'La luz se va. Fuera, en la oscuridad, los que esperan se arrastran. Nunca distinguen a un intruso de un dios.'},
+{c:()=>OUT&&S.suit<25,t:'El traje va por la mitad del aire. Si se vacía, me quedo aquí, de pie, mirando al este.'},
+{c:()=>S.ox<30,t:'Aprieto los dientes y respiro despacio, como si racionarlo sirviera de algo. No sirve.'},
+{c:()=>S.food<25,t:'El estómago me suena más alto que la ventilación. Habrá que bajar al Invernadero.'},
+{c:()=>S.mad>=70,t:'No sé si estas palabras son mías. Las digo con mi voz, pero las he oído antes.'},
+{c:()=>S.mad>=45,t:'El mamparo canta en la misma nota que los monolitos. O yo la oigo así. Ya no sé cuál de las dos cosas está pasando.'},
+{c:()=>S.anaLost,t:'Doblé su traje antes de salir. Lo doblé yo. ¿Verdad que lo doblé yo?'},
+{c:()=>S.anaOn&&S.anaSt>=2,t:'Hablo y nadie contesta. A lo mejor llevo mucho tiempo hablándole a nada.'},
+{c:()=>S.anaOn&&S.anaSt==0,t:'Ana camina a mi lado. Es lo único que todavía me mira de frente.'},
+{c:()=>S.kills>0,t:'Ya sé matarlos. Se deshacen en polvo con forma de glifos, como si los estuvieran escribiendo de nuevo.'},
+{c:()=>S.leak,t:'La esclusa silba por la junta. Un día de estos no vuelve a sellar, y no habrá quien lo note.'},
+{c:()=>S.dark>S.t,t:'Reparé a oscuras sin ver las manos. Es el procedimiento. Lo tengo en los dedos.'},
+{c:()=>S.t>DAY*3&&!S.pc.includes('m2'),t:'Llevo días contándolos en voz alta. Es la única forma que tengo de saber que sigo aquí.'},
+{c:()=>true,t:'Mantengo la luz encendida. No sé por qué, pero sé que hay que mantenerla.'},
+{c:()=>true,t:'Si dejo de reparar, algo se da cuenta.'}];
+function muse(){if(!canSpeak())return false;const m=MUSE.filter(e=>e.c());if(!m.length)return true;let i;for(let k=0;k<6;k++){i=Math.random()*m.length|0;if(i!==S.mul)break}S.mul=i;
+ const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t);return true}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
@@ -602,10 +646,10 @@ function crStep(dt){if(zone!='cave'&&!night()&&!(S.storm&&S.storm.k=='rad')){CR=
 /* ---------- Bitácora, lore y cosecha ---------- */
 let loreOpen=false,logF='all';
 const REPN={4:'Capítulo 4 reparado: sensor de temperatura del laboratorio. La lectura no baja de siete ciclos por minuto, ni con el sensor desconectado.',5:'Capítulo 5 reparado: riego automático. Las plantas giraron hacia el este antes de que la bomba arrancara.',6:'Capítulo 6 reparado: brazo del taller. El servo se detenía en ángulos que nadie programó, siempre hacia la esclusa.',7:'Capítulo 7 reparado: sensor del hangar. Midió una pared a 2 cm donde no hay pared.',8:'Capítulo 8 reparado: telégrafo de la torre. Alguien respondió en la misma clave, con tres pulsos de retraso.',9:'Capítulo 9 reparado: detector de movimiento. Las torretas apuntan al reactor, no al exterior.',10:'Capítulo 10 reparado: control del núcleo. El SCRAM funcionó, pero el reactor siguió latiendo siete pulsos.',11:'Fabricaste un cuchillo electro-térmico con un núcleo de cristal. La hoja canta en la misma nota que los monolitos.',1:'Capítulo 1 reparado: extractor de aire y piloto de emergencia. El filtro estaba corroído en horas, como si aquí el tiempo corriera distinto.',2:'Capítulo 2 reparado: consola de comunicaciones. Al reiniciarse, el ruido de fondo sonaba como una respiración lenta.',3:'Capítulo 3 reparado: regulador de energía. Los picos de tensión eran rítmicos, como un latido.'};
-const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f'],ctrl:['CONTROL','#e57fb0']};
+const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f'],ctrl:['CONTROL','#e57fb0'],psi:['PENSAMIENTO','#c9b6e6']};
 function note(k,t){S.log.push({d:Math.floor(S.t/DAY)+1,k,t});if(S.log.length>80)S.log=S.log.slice(-80);S.lc=(S.lc||0)+1}
 function logR(){const key=S.lc+'|'+logF;if(key===lgK)return;lgK=key;
- const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['lost','Registros'],['ctrl','Control'],['ev','Eventos']];
+ const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['psi','Pensamientos'],['lost','Registros'],['ctrl','Control'],['ev','Eventos']];
  const L=S.log.map(x=>typeof x=='string'?{d:'?',k:'diary',t:x}:x).filter(x=>logF=='all'||x.k==logF).slice().reverse();
  $('#log').innerHTML='<b>Bitácora</b> <span class="hint">· Registros perdidos '+S.nt.length+'/10</span> <span class="lf">'+fb.map(f=>`<button data-f="${f[0]}"${f[0]==logF?' class="on"':''}>${f[1]}</button>`).join('')+'</span><div id="ll">'+(L.length?L.map(x=>{const t=LT[x.k]||LT.ev;return`<div class="le"><span style="color:${t[1]}">[${t[0]}]</span> <span class="hint">Día ${x.d}</span> ${x.t}</div>`}).join(''):'<span class="hint">Sin entradas.</span>')+(logF=='lost'?NOTES.filter(n=>!S.nt.includes(n.id)).map(n=>'<div class="le hint">[BLOQUEADO] '+n.h+'</div>').join(''):'')+'</div>'}
 $('#log').onclick=e=>{const b=e.target.closest('button');if(b){logF=b.dataset.f;lgK=null;logR()}};
