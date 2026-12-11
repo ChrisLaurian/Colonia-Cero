@@ -93,6 +93,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 </div>
 <div id="pad"><button data-k="arrowleft">&#9664;</button><button data-k="arrowup">&#9650;</button><button data-k="arrowdown">&#9660;</button><button data-k="arrowright">&#9654;</button></div>
 <div id="inv" aria-label="Inventario"></div>
+<div id="anast" class="hint" hidden></div>
 <div id="below"><canvas id="mm" width="76" height="60" aria-label="Minimapa"></canvas><div id="log"></div></div>
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
 
@@ -329,11 +330,11 @@ const WIRES={1:()=>[wire('D5','c3','#e0a84a'),wire('5V','R+','#e5574f')],
 11:()=>[wire('D2','c1','#5fd08a'),wire('5V','R+','#e5574f'),wire('D8','c5','#e0a84a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')]};
 const FRESH=n=>({wires:WIRES[n](),res:false,code:CODES[n],swap:false});
 const avail=n=>n==1||S['ch'+(n-1)];
-const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
+const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
 function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),ben=false;
-const pl={x:152,y:130,d:'u',t:0,ia:0,mv:0,dust:[]},K={};let ep=null,warnM=0,OUT=false,paused=false;
+const pl={x:152,y:130,d:'u',t:0,ia:0,mv:0,dust:[]},K={};let ep=null,warnM=0,OUT=false,paused=false,ANA=null;
 const cv=$('#cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
 const dk=document.createElement('canvas');dk.width=W;dk.height=H;const kx=dk.getContext('2d');
 const dusk=()=>{const p=(S.t%DAY)/DAY;return (1-Math.cos(p*6.2831853))/2};
@@ -344,7 +345,7 @@ let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1
 /* ---------- HUD ---------- */
 let mapKey='',lgK=null;
 function hud(){
-S.vis[S.room]=1;renderInv();const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
+S.vis[S.room]=1;renderInv();{const an=$('#anast');an.hidden=!S.anaOn;if(S.anaOn)an.textContent='Ana sigue contigo · vínculo: '+(['lúcida','distante','ausente'][S.anaSt]||'—')}const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
  const set=(k,v)=>{$('#b'+k).style.width=v+'%';$('#v'+k).textContent=Math.round(v)};
  set('o',S.ox);set('f',S.food);set('m',S.mad);set('h',S.hp);$('#sh').classList.toggle('lo',S.hp<30);
  $('#so').classList.toggle('lo',S.ox<30);
@@ -360,8 +361,14 @@ function tick(){
  if(S.leak&&S.t>=S.leakT){S.leak=0;toast('La esclusa vuelve a sellar: fin de la fuga de oxígeno.');note('ev','La esclusa recupera el sellado: la fuga de oxígeno ha cesado.')}
  S.mad=Math.min(100,S.mad+.02+dusk()*.015+(S.ox<30?.05:0)+(OUT?.015:0)+(S.food<=0?.05:0)+(S.storm&&S.storm.k=='rad'?.03:0)-(S.ch3?.02:0));
  S.hp=Math.min(100,S.hp+(OUT?-.01:.08)-(S.ox<=0?.15:0)-(S.food<=0?.1:0));
+ if(S.anaOn){if(S.anaSt==0)S.mad=Math.max(0,S.mad-.012);else if(S.anaSt>=2)S.mad=Math.min(100,S.mad+.008)}
  if(S.hp<=0){S.hp=35;S.mad=Math.min(100,S.mad+20);note('ev','Tu cuerpo cedió: vida agotada. Locura +20.');if(OUT)exitOut(1);else toast('Te desvaneces y despiertas más tarde, con menos cordura.')}
- if(S.mad>=80&&!warnM){warnM=1;toast('Tu mente flaquea. Graba un diario para la Tierra antes de perder el control.')}if(S.mad<70)warnM=0;if(S.mad>=100&&!ep)startEp();stormTick();scanNotes();if(nq.length&&!ben&&!ep){const n=nq.shift();showLore(n.title||('Registro perdido · '+n.a),(n.title?'':'<i>Recuperado de los archivos de la base.</i><br><br>')+n.t)}
+ if(S.mad>=80&&!warnM){warnM=1;toast('Tu mente flaquea. Graba un diario para la Tierra antes de perder el control.')}if(S.mad<70)warnM=0;if(S.mad>=100&&!ep)startEp();stormTick();scanNotes();
+ if(!ben&&!ep&&S.crep&&S.t>=S.crep){S.crep=0;controlReply()}
+ if(!ben&&!ep&&!S.anaOn&&!S.anaLost&&S.ne>=1)spawnAna();
+ if(S.anaOn){const ns=S.mad>=90?3:S.mad>=72?2:S.mad>=45?1:0;if(ns>S.anaSt){S.anaSt=ns;if(ns>=3)loseAna('mad');else{toast(ns==1?'Ana camina cada vez más atrás.':'Ana ha dejado de responder.');note('ev','Ana: '+(ns==1?'se distancia.':'deja de responder.'))}}}
+ if(!ben&&!ep)loopCheck();
+ if(nq.length&&!ben&&!ep){const n=nq.shift();showLore(n.title||('Registro perdido · '+n.a),(n.title?'':'<i>Recuperado de los archivos de la base.</i><br><br>')+n.t)}
  hud();if(S.t%3==0)save()}
 setInterval(tick,1000);
 $('#bt').onclick=()=>{for(let i=0;i<30;i++)tick()};
@@ -385,7 +392,7 @@ function step(dt){if(paused)return;pl.sl=Math.max(0,(pl.sl||0)-dt);pl.lock=Math.
  let x=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),y=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);if(ep)[x,y]=epDir(dt);if(pl.lock>0){x=0;y=0}
  if(x||y){pl.d=x?(x>0?'r':'l'):(y>0?'d':'u')}
  pl.mv=!!(x||y);if(pl.mv){pl.t+=dt;if(Math.random()<dt*9)pl.dust.push({x:pl.x+4,y:pl.y+9,l:.35})}if(x&&y){x*=.707;y*=.707}const sp=ep?55:(OUT&&S.ch7?95:70);mv(x*sp*dt,0);mv(0,y*sp*dt);
- if(OUT){crStep(dt);if(zone=='cave'&&pl.x<3&&pl.y>146&&pl.y<194){exitCave();return}if(zone=='surf'&&pl.x<3&&pl.y>148&&pl.y<192){exitOut();return}collect()}else if(pl.x>W-8)go(1,0,T+2,pl.y);else if(pl.x<-2)go(-1,0,W-T-12,pl.y);else if(pl.y<-2)go(0,-1,pl.x,H-T-12);else if(pl.y>H-8)go(0,1,pl.x,T+2)}
+ if(OUT){crStep(dt);if(zone=='cave'&&pl.x<3&&pl.y>146&&pl.y<194){exitCave();return}if(zone=='surf'&&pl.x<3&&pl.y>148&&pl.y<192){exitOut();return}collect()}else if(pl.x>W-8)go(1,0,T+2,pl.y);else if(pl.x<-2)go(-1,0,W-T-12,pl.y);else if(pl.y<-2)go(0,-1,pl.x,H-T-12);else if(pl.y>H-8)go(0,1,pl.x,T+2);stepAna(dt)}
 function act(){if(ben||ep||paused)return;pl.ia=.5;if(OUT){actOut();return}const r=S.room,cxp=pl.x+5,cyp=pl.y+5;
  if(r==1&&Math.hypot(cxp-60,cyp-30)<34){diary();return}
  if(r==4){const bi=PR[4].findIndex(q=>Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<30);if(bi>=0){harvest(bi);return}}
@@ -399,12 +406,49 @@ function act(){if(ben||ep||paused)return;pl.ia=.5;if(OUT){actOut();return}const 
    else if(r==4&&S.inv.motor>0&&!S.pump){S.inv.motor--;S.pump=1;note('rep','Instalé un motor DC como bomba de riego: los bancales rebrotan el doble de rápido.');toast('Bomba de riego instalada.');hud();save()}
    else toast(n==3?reinforce():CMSG[n])}
   S.mad=Math.max(0,S.mad-1);return}
- toast('Nada que interactuar aquí.')}
+ if(anaNear())talkAna();else toast('Nada que interactuar aquí.')}
 const CMSG={1:'Soporte vital estable. Oxígeno en recuperación.',2:'Telemetría activa. Usa el terminal de diario (izquierda).',4:'El laboratorio monitorea el aire: las tormentas se anuncian antes.',5:'Riego automático en marcha. Con un motor DC puedes instalar además una bomba de refuerzo.',6:'El taller duplica la producción de resistencias y LED.',7:'El rover está operativo: te mueves más rápido en la superficie.',8:'La torre transmite: tus diarios calman más.',9:'Las torretas protegen la esclusa.',10:'El núcleo late estable. La puerta sigue cerrada... por ahora.'};
 const LOGS=['Muestras de suelo: composición ferrosa. Algo en ellas tiene ritmo.','Cielo ocre. Anoche las estrellas estaban en otro sitio.','Reparé la ventilación 3. Dormí mejor, pero soñé con una respiración enorme.','Ecos en los conductos. No es dilatación térmica: responde cuando hablo.','Aún no hay respuesta de la Tierra. Seguiré hablando de todos modos.','Temperatura mínima de -41 °C. Los glifos del muro se movieron un centímetro.','Cuento los días en voz alta para no perderme. Hoy dije un número que no existe.','Si alguien lee esto: no repares nada a la hora en que el filtro canta.'];
 function diary(){if(!S.ch2){toast('Consola de comunicaciones bloqueada: los botones de transmisión no responden. Repárala en la consola central.');return}
  if(S.t-S.dl<20){toast('Transmisión en curso. Espera unos segundos.');return}
- S.dl=S.t;S.mad=Math.max(0,S.mad-(S.ch8?35:25));S.ne++;note('diary',LOGS[S.ne%LOGS.length]);hud();save();toast('Diario transmitido a la Tierra. Locura -'+(S.ch8?35:25)+'.')}
+ S.dl=S.t;S.mad=Math.max(0,S.mad-(S.ch8?35:25));S.ne++;note('diary',LOGS[S.ne%LOGS.length]);if(!S.crep)S.crep=S.t+45+(Math.random()*45|0);hud();save();toast('Diario transmitido a la Tierra. Locura -'+(S.ch8?35:25)+'.')}
+/* ---------- Narrativa: Control, el bucle y Ana ---------- */
+const CTRL=['Recepción correcta, Colonia Cero. Informe archivado. Mantenga la luz encendida.',
+'Buen trabajo con esos sistemas. Aquí también se han caído algunas luces. Solo las necesarias.',
+'Su voz suena cansada. Descanse; nosotros llevamos la cuenta de los días por usted.',
+'¿Recuerda a Valdés? Ya nadie lo menciona. Usted tampoco, y eso me preocupa más que el silencio.',
+'Hemos medido el retraso de la señal. No es de la distancia: son tres pulsos. Siempre tres pulsos.',
+'No estamos en la Tierra, Colonia Cero. No sabría decirle dónde estamos. Solo sé que llevamos aquí más tiempo del que admite la misión.',
+'Sé lo que hay tras la puerta: me lo contó usted. Hará mucho. Antes de que lo olvidara.'];
+function controlReply(){let i=Math.min(S.ctrl,CTRL.length-1);if(i>=CTRL.length-1&&!S.pc.includes('m2'))i=CTRL.length-2;S.ctrl++;
+ const m=CTRL[i],last=i>=CTRL.length-1;
+ note('ctrl','CONTROL responde: «'+m+'»');toast('CONTROL: «'+m+'»');
+ if(last)showLore('CONTROL · la voz','<i>La señal tarda siempre tres pulsos. Ninguna distancia explica tres pulsos: la voz no viene de donde dice venir.</i><br><br>«'+m+'»<br><br><b>Llevas aquí más tiempo del que recuerdas.</b>');
+ hud();save()}
+const LOOP=[
+{id:'loop1',cond:()=>S.ne>=2,t:'Escritura propia (I)',x:'Pegada al mamparo hay una página arrancada de una bitácora. Reconoces la letra: es la tuya.<br><br>«Día 1. No recuerdo aterrizar. No recuerdo la nave. Solo el frío.»<br><br>No recuerdas haber escrito esto. La tinta aún está húmeda.'},
+{id:'loop2',cond:()=>S.ne>=4,t:'La bitácora ha cambiado (II)',x:'Abres tu bitácora para releer el primer día. Donde ayer ponía <b>«Aterrizaje en Colonia Cero»</b>, ahora pone <b>«Regreso a Colonia Cero»</b>.<br><br>La letra es la tuya. La fecha es de hace once meses.'},
+{id:'loop3',cond:()=>S.ne>=6&&S.pc.includes('m2'),t:'El anterior (III)',x:'En el manifiesto de la misión, la casilla <b>«Regreso»</b> no está tachada: nunca estuvo escrita.<br><br>Guardadas en el arranque encuentras bitácoras firmadas con tu letra, una por año. Finales distintos. Todas terminan igual: <i>«No reparé la puerta. Lo intentaré otra vez.»</i><br><br>No eres el primer elegido: eres el enésimo que despierta sin recordar. Y algo, cada vez, te devuelve a la Bahía.'}];
+function loopCheck(){for(const l of LOOP){if(!S.pc.includes(l.id)&&l.cond()){S.pc.push(l.id);note('lost',l.t);showLore(l.t,l.x);save();return}}}
+const anaNear=()=>!!(S.anaOn&&ANA&&Math.hypot(pl.x+5-(ANA.x+5),pl.y+5-(ANA.y+5))<26);
+function spawnAna(){S.anaOn=1;S.anaSt=0;S.anaHp=100;ANA={x:pl.x-14,y:pl.y,d:pl.d,ph:0};S.mad=Math.min(100,Math.max(0,S.mad-6));
+ note('find','Ana se une a ti.');toast('Alguien te esperaba junto a la esclusa.');hud();save();
+ showLore('Ana','La esclusa se abre y bajo la luz ámbar hay una mujer con tu mismo traje. Dice llamarse <b>Ana</b>: iba con Valdés al monolito, hace once meses. Está intacta.<br><br>No recuerda cómo volvió, y no parpadea. Te seguirá. Algo en ti se agarra a ella como a una cuerda: es lo único con lo que todavía puedes perder algo.')}
+function stepAna(dt){if(!S.anaOn)return;if(!ANA){ANA={x:pl.x-14,y:pl.y,d:pl.d,ph:0}}const dx=pl.x-ANA.x,dy=pl.y-ANA.y,dd=Math.hypot(dx,dy)||1;if(dd>170){ANA.x=pl.x-14;ANA.y=pl.y;return}
+ const st=S.anaSt,want=st>=2?27:22,sp=st>=2?34:st==1?46:60;if(dd>want){const m=Math.min(sp*dt,dd-want),ob=solids(),nx=ANA.x+dx/dd*m,ny=ANA.y+dy/dd*m;if(!ob.some(o=>hit({x:nx,y:ANA.y},o)))ANA.x=nx;if(!ob.some(o=>hit({x:ANA.x,y:ny},o)))ANA.y=ny;ANA.d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u')}ANA.ph+=dt}
+function drawAna(ts){if(!S.anaOn||!ANA)return;const st=S.anaSt,px=ANA.x|0,y0=(ANA.y-5)|0,b=Math.sin(ts/500)>.5?-1:0;
+ const SU=st==0?'#c8d0d8':st==1?'#bcaccb':'#d6cdd6',BO=st==0?'#39434d':'#3a2f44',vis=st==0?(ts%800<400?'#4fc3d9':'#2f8fa3'):st==1?'#9b8cff':(ts%300<150?'#e5574f':'#8a5aa8');
+ if(st>=2)cx.globalAlpha=.55;
+ R_('#00000055',px+1,y0+14,8,2);R_(BO,px+2,y0+13,3,2);R_(BO,px+5,y0+13,3,2);R_(SU,px+1,y0+7+b,8,6);R_('#7a8590',px+1,y0+11+b,8,1);R_('#d6dde2',px+1,y0+1+b,8,7);R_(vis,px+3,y0+3+b,3,3);
+ cx.globalAlpha=1}
+function talkAna(){if(!S.anaOn){toast('Ana ya no está.');return}const st=S.anaSt;S.anaTalk=(S.anaTalk||0)+1;
+ const lines=st==0?['«Quédate donde haya luz», dice Ana. «Yo vigilo el este.»','Ana te mira de frente. Es lo único que sigue mirándote de frente.','«He reparado cosas como tú. Se aprende. No se olvida.»']
+  :st==1?['Ana responde desde dos pasos por detrás de donde creías que estaba.','«A veces me giro para comprobar que sigues ahí. Hoy no lo he necesitado; eso me asusta más.»']
+  :['Le preguntas su nombre. Tarda demasiado en responder: «…Ana. Creo que Ana.»','«No recuerdo la esclusa. ¿Tú recuerdas haber salido?»','Ana sonríe. Tiene los dientes de la puerta.'];
+ showLore('Ana',lines[S.anaTalk%lines.length]);if(st>=2)S.mad=Math.min(100,S.mad+1);hud()}
+function loseAna(reason){S.anaOn=0;S.anaLost=1;S.anaSt=3;ANA=null;S.mad=Math.min(100,S.mad+12);S.mat.silicio+=1;hud();save();
+ if(reason=='beast'){note('ev','Una criatura alcanzó a Ana.');showLore('Ana','La criatura pasa por encima de ella antes de que puedas reaccionar. No hay grito.<br><br>Cuando el polvo se posa solo queda su traje, erguido, mirando al este, igual que los dos que perdieron en la llanura roja.<br><br>Recoges un fragmento de cristal que llevaba. <i>Locura +12.</i>')}
+ else{note('ev','Ana ha desaparecido.');showLore('Ana','Te giras y Ana no está. No la has oído marchar.<br><br>Junto a la esclusa encuentras su traje doblado con cuidado y una única huella que se aleja hacia el este. La puerta sigue abierta.<br><br><i>Locura +12.</i>')}}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
@@ -539,14 +583,15 @@ function crStep(dt){if(zone!='cave'&&!night()&&!(S.storm&&S.storm.k=='rad')){CR=
  if(S.ch9)CR=CR.filter(c=>c.x>80);crT-=dt;if(crT<=0&&CR.length<3){crT=6;const a=Math.random()*6.283,d=130+Math.random()*50,x=Math.max(20,Math.min(CWD-30,pl.x+Math.cos(a)*d)),y=Math.max(20,Math.min(CHD-30,pl.y+Math.sin(a)*d));if(!OBS.some(o=>hit({x,y},o)))CR.push({x,y,cd:0,ph:Math.random()*6})}
  for(const c of CR){c.cd=Math.max(0,c.cd-dt);const dx=pl.x-c.x,dy=pl.y-c.y,dd=Math.hypot(dx,dy)||1;
   if(dd<150){const sp=26*dt,nx=c.x+dx/dd*sp,ny=c.y+dy/dd*sp;if(!OBS.some(o=>hit({x:nx,y:c.y},o)))c.x=nx;if(!OBS.some(o=>hit({x:c.x,y:ny},o)))c.y=ny}
-  if(dd<10&&c.cd<=0){c.cd=1.3;const sus=S.ch9?5:10,hpd=S.ch9?6:12;S.suit=Math.max(0,S.suit-sus);S.hp=Math.max(0,S.hp-hpd);S.mad=Math.min(100,S.mad+2);toast('Una criatura te muerde: vida -'+hpd+', traje -'+sus+', locura +2.'+(S.ch11?'':' Necesitas un arma.'));hud()}}}
+  if(dd<10&&c.cd<=0){c.cd=1.3;const sus=S.ch9?5:10,hpd=S.ch9?6:12;S.suit=Math.max(0,S.suit-sus);S.hp=Math.max(0,S.hp-hpd);S.mad=Math.min(100,S.mad+2);toast('Una criatura te muerde: vida -'+hpd+', traje -'+sus+', locura +2.'+(S.ch11?'':' Necesitas un arma.'));hud()}
+  if(S.anaOn&&ANA&&Math.hypot(ANA.x-c.x,ANA.y-c.y)<12){loseAna('beast');break}}}
 /* ---------- Bitácora, lore y cosecha ---------- */
 let loreOpen=false,logF='all';
 const REPN={4:'Capítulo 4 reparado: sensor de temperatura del laboratorio. La lectura no baja de siete ciclos por minuto, ni con el sensor desconectado.',5:'Capítulo 5 reparado: riego automático. Las plantas giraron hacia el este antes de que la bomba arrancara.',6:'Capítulo 6 reparado: brazo del taller. El servo se detenía en ángulos que nadie programó, siempre hacia la esclusa.',7:'Capítulo 7 reparado: sensor del hangar. Midió una pared a 2 cm donde no hay pared.',8:'Capítulo 8 reparado: telégrafo de la torre. Alguien respondió en la misma clave, con tres pulsos de retraso.',9:'Capítulo 9 reparado: detector de movimiento. Las torretas apuntan al reactor, no al exterior.',10:'Capítulo 10 reparado: control del núcleo. El SCRAM funcionó, pero el reactor siguió latiendo siete pulsos.',11:'Fabricaste un cuchillo electro-térmico con un núcleo de cristal. La hoja canta en la misma nota que los monolitos.',1:'Capítulo 1 reparado: extractor de aire y piloto de emergencia. El filtro estaba corroído en horas, como si aquí el tiempo corriera distinto.',2:'Capítulo 2 reparado: consola de comunicaciones. Al reiniciarse, el ruido de fondo sonaba como una respiración lenta.',3:'Capítulo 3 reparado: regulador de energía. Los picos de tensión eran rítmicos, como un latido.'};
-const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f']};
+const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f'],ctrl:['CONTROL','#e57fb0']};
 function note(k,t){S.log.push({d:Math.floor(S.t/DAY)+1,k,t});if(S.log.length>80)S.log=S.log.slice(-80);S.lc=(S.lc||0)+1}
 function logR(){const key=S.lc+'|'+logF;if(key===lgK)return;lgK=key;
- const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['lost','Registros'],['ev','Eventos']];
+ const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['lost','Registros'],['ctrl','Control'],['ev','Eventos']];
  const L=S.log.map(x=>typeof x=='string'?{d:'?',k:'diary',t:x}:x).filter(x=>logF=='all'||x.k==logF).slice().reverse();
  $('#log').innerHTML='<b>Bitácora</b> <span class="hint">· Registros perdidos '+S.nt.length+'/10</span> <span class="lf">'+fb.map(f=>`<button data-f="${f[0]}"${f[0]==logF?' class="on"':''}>${f[1]}</button>`).join('')+'</span><div id="ll">'+(L.length?L.map(x=>{const t=LT[x.k]||LT.ev;return`<div class="le"><span style="color:${t[1]}">[${t[0]}]</span> <span class="hint">Día ${x.d}</span> ${x.t}</div>`}).join(''):'<span class="hint">Sin entradas.</span>')+(logF=='lost'?NOTES.filter(n=>!S.nt.includes(n.id)).map(n=>'<div class="le hint">[BLOQUEADO] '+n.h+'</div>').join(''):'')+'</div>'}
 $('#log').onclick=e=>{const b=e.target.closest('button');if(b){logF=b.dataset.f;lgK=null;logR()}};
@@ -612,13 +657,13 @@ function drawNode(n,ts,g){const x=n.x-3,y=n.y-2;
  else if((ts/350+n.x)%3<1)R_('#fff',x+5,y-2,1,1)}
 function collect(){collectMat();for(const i of ITEMS){if(S.pc.includes(i.id))continue;if(Math.hypot(pl.x+5-i.x,pl.y+5-i.y)<12){S.pc.push(i.id);if(i.t=='c'){S.sm++;S.mat.silicio++;S.mad=Math.max(0,S.mad-4);toast('Muestra de cristal recogida ('+S.sm+'/8). Locura -4.');note('find','Muestra de cristal '+S.sm+'/8: vibra levemente cuando nadie la mira.')}else{S.food=Math.min(100,S.food+15);toast('Frutos comestibles encontrados: +15 de comida.')}hud();save()}}}
 function actOut(){if(S.ch11&&attack())return;
- if(zone=='cave'){if(Math.hypot(pl.x+5-20,pl.y+5-170)<26||pl.x<70){exitCave();return}toast('Cueva: recoge minerales acercándote y vuelve a la salida, al oeste.');return}
+ if(zone=='cave'){if(Math.hypot(pl.x+5-20,pl.y+5-170)<26||pl.x<70){exitCave();return}if(anaNear()){talkAna();return}toast('Cueva: recoge minerales acercándote y vuelve a la salida, al oeste.');return}
  const n=(x,y)=>Math.hypot(pl.x+5-x,pl.y+5-y)<30,m=MONO.find(m=>n(m.x,m.y));const ci=CAVES.findIndex(c=>Math.hypot(pl.x+5-c[0],pl.y+5-c[1])<26);if(ci>=0){enterCave(ci);return}
  if(m){if(S.pc.includes(m.id)){showLore(m.t,m.s+'<br><br><i>(Ya registrado en la bitácora.)</i>');return}
   S.pc.push(m.id);S.mad=Math.min(100,S.mad+3);note('find',m.t+': '+m.s);note('ev','El mundo cambia: '+m.fx);const k=S.pc.filter(x=>/^m\d/.test(x)).length;
   hud();save();showLore(m.t,m.s+'<br><br><i>Locura +3. Anotado en la bitácora ('+k+'/6).</i><br><br><b>El mundo cambia:</b> '+m.fx+(k==6?'<br><br>Lo entiendes todo, y eso es peor: la base falla porque algo la sueña. Lo único que puedes hacer es seguir despierto.':''));return}
  if(n(CAP.x+9,CAP.y+7)){if(S.pc.includes('k'))toast('Cápsula vacía.');else{S.pc.push('k');S.food=Math.min(100,S.food+25);note('find','Cápsula de suministros de una expedición anterior. Su bitácora tiene las últimas páginas arrancadas.');toast('Cápsula de suministros: +25 de comida.');hud();save()}return}if(S.pc.includes('m5')&&n(DOOR.x+6,DOOR.y+6)){toast('La Puerta Sellada late como un corazón. No se abre desde este lado.');return}
- toast('Nada que interactuar aquí.')}
+ if(anaNear())talkAna();else toast('Nada que interactuar aquí.')}
 function renderOut(ts){const du=dusk(),X0=Math.max(0,Math.min(WW-W,pl.x-155))|0,Y0=Math.max(0,Math.min(WH-H,pl.y-91))|0;
  cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.save();cx.translate(-X0,-Y0);
  for(let ty=(Y0/T|0);ty<=(Y0+H)/T;ty++)for(let tx=(X0/T|0);tx<=(X0+W)/T;tx++){const k=((tx*73856093)^(ty*19349663))>>>0,m=k%13,C=BIOF[biomeAt(tx*T,ty*T)];R_(m<3?C[2]:m<7?C[0]:C[1],tx*T,ty*T,T,T);if(m==5)R_(C[2],tx*T+4,ty*T+6,3,2);if(m==9)R_(C[0],tx*T+9,ty*T+3,2,2)}
@@ -629,7 +674,7 @@ function renderOut(ts){const du=dusk(),X0=Math.max(0,Math.min(WW-W,pl.x-155))|0,
  MONO.forEach(m=>bx(m.x-8,m.y-17,16,34,'#2a2f3a'));bx(CAP.x,CAP.y,18,14,S.pc.includes('k')?'#444':'#6a7a58');if(!S.pc.includes('k'))R_('#e5574f',CAP.x+7,CAP.y+3,4,8);
  CAVES.forEach(c=>{bx(c[0]-10,c[1]-8,20,16,'#0a0a0c');R_('#2a2622',c[0]-12,c[1]-10,24,4);R_('#3a352e',c[0]-12,c[1]-10,4,20);R_('#3a352e',c[0]+8,c[1]-10,4,20)});
  CR.forEach(c=>{const w=Math.sin(ts/120+c.ph)*1.5|0;R_('#1a0f1a',c.x-1,c.y+1,12,6);R_('#2a1a2a',c.x+1,c.y,8,4);R_('#1a0f1a',c.x-3,c.y+2+w,3,1);R_('#1a0f1a',c.x+10,c.y+2-w,3,1);R_('#1a0f1a',c.x,c.y+7,2,2+w);R_('#1a0f1a',c.x+8,c.y+7,2,2-w)});
- drawPl(ts);if(ep)for(let k=0;k<6;k++){const gx=(pl.x+5)+Math.cos(ts/280+k*1.1)*30,gy=pl.y+Math.sin(ts/240+k*1.7)*22,gc=ts%180<90?'#ff4fd8':'#7a1fff';R_(gc,gx|0,gy-2,1,5);R_(gc,gx-2|0,gy,5,1)}if(pl.sl>0){const ax=pl.d=='r'?12:pl.d=='l'?-12:0,ay=pl.d=='d'?12:pl.d=='u'?-12:0;cx.strokeStyle='#9fe8ff';cx.lineWidth=2;cx.beginPath();cx.arc(pl.x+5+ax,pl.y+4+ay,9,0,6.3*Math.min(1,pl.sl/.25));cx.stroke()}cx.restore();
+ drawPl(ts);drawAna(ts);if(ep)for(let k=0;k<6;k++){const gx=(pl.x+5)+Math.cos(ts/280+k*1.1)*30,gy=pl.y+Math.sin(ts/240+k*1.7)*22,gc=ts%180<90?'#ff4fd8':'#7a1fff';R_(gc,gx|0,gy-2,1,5);R_(gc,gx-2|0,gy,5,1)}if(pl.sl>0){const ax=pl.d=='r'?12:pl.d=='l'?-12:0,ay=pl.d=='d'?12:pl.d=='u'?-12:0;cx.strokeStyle='#9fe8ff';cx.lineWidth=2;cx.beginPath();cx.arc(pl.x+5+ax,pl.y+4+ay,9,0,6.3*Math.min(1,pl.sl/.25));cx.stroke()}cx.restore();
  kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);{const nt=S.pc.includes('m4')?[28,6,40]:[3,6,14],dt=[70,30,10],mxc=i=>Math.round(dt[i]*(1-du)+nt[i]*du);kx.fillStyle='rgba('+mxc(0)+','+mxc(1)+','+mxc(2)+','+(.12+.66*du).toFixed(2)+')';kx.fillRect(0,0,W,H)}
  if(du>=.5){kx.globalCompositeOperation='destination-out';light(pl.x+5-X0,pl.y-Y0,66,.9);light(8-X0,170-Y0,50,.6)}
  cx.drawImage(dk,0,0);cx.save();cx.translate(-X0,-Y0);
@@ -645,18 +690,18 @@ function renderCave(ts){const X0=Math.max(0,Math.min(CVW-W,pl.x-155))|0,Y0=Math.
  ITEMS.forEach(i=>{if(!S.pc.includes(i.id)){cx.fillStyle='rgba(79,195,217,'+(.2+.12*Math.sin(ts/300+i.x)).toFixed(2)+')';cx.beginPath();cx.arc(i.x,i.y-2,11,0,6.3);cx.fill();R_('#2f8fa3',i.x-5,i.y-3,3,6);R_('#2f8fa3',i.x+2,i.y-4,3,7);R_('#4fc3d9',i.x-2,i.y-7,4,10);R_('#9fe8f2',i.x-1,i.y-7,2,5)}});
  NODES.forEach(n=>{if(nodeOn(n))drawNode(n,ts,0)});
  CR.forEach(c=>{const w=Math.sin(ts/120+c.ph)*1.5|0;R_('#1a0f1a',c.x-1,c.y+1,12,6);R_('#2a1a2a',c.x+1,c.y,8,4);R_('#1a0f1a',c.x-3,c.y+2+w,3,1);R_('#1a0f1a',c.x+10,c.y+2-w,3,1);R_('#1a0f1a',c.x,c.y+7,2,2+w);R_('#1a0f1a',c.x+8,c.y+7,2,2-w)});
- drawPl(ts);if(ep)for(let k=0;k<6;k++){const gx=(pl.x+5)+Math.cos(ts/280+k*1.1)*30,gy=pl.y+Math.sin(ts/240+k*1.7)*22,gc=ts%180<90?'#ff4fd8':'#7a1fff';R_(gc,gx|0,gy-2,1,5);R_(gc,gx-2|0,gy,5,1)}cx.restore();
+ drawPl(ts);drawAna(ts);if(ep)for(let k=0;k<6;k++){const gx=(pl.x+5)+Math.cos(ts/280+k*1.1)*30,gy=pl.y+Math.sin(ts/240+k*1.7)*22,gc=ts%180<90?'#ff4fd8':'#7a1fff';R_(gc,gx|0,gy-2,1,5);R_(gc,gx-2|0,gy,5,1)}cx.restore();
  kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);kx.fillStyle='rgba(0,0,0,.93)';kx.fillRect(0,0,W,H);
  kx.globalCompositeOperation='destination-out';light(pl.x+5-X0,pl.y-Y0,88,.95);light(2-X0,170-Y0,40,.5);
  cx.drawImage(dk,0,0);cx.save();cx.translate(-X0,-Y0);
  NODES.forEach(n=>{if(nodeOn(n))drawNode(n,ts,1)});R_(ts%600<300?'#fff':'#e5574f',2,154,4,3);cx.restore()}
 const mmx=$('#mm').getContext('2d');
 function drawMM(ts){mmx.clearRect(0,0,76,60);
- if(OUT){if(zone=='cave'){mmx.fillStyle='#141210';mmx.fillRect(2,2,72,48);const s=.133;COBS.slice(5).forEach(o=>{mmx.fillStyle='#2e2a26';mmx.fillRect(2+o[0]*s|0,2+o[1]*s|0,Math.max(1,o[2]*s|0),Math.max(1,o[3]*s|0))});NODES.forEach(n=>{if(nodeOn(n)){mmx.fillStyle=n.t=='silicio'?'#5fe0d0':'#c2703d';mmx.fillRect(2+n.x*s|0,2+n.y*s|0,1,2)}});mmx.fillStyle='#e0a84a';mmx.fillRect(1,2+170*s|0,3,6);mmx.fillStyle=ts%600<300?'#fff':'#e5574f';mmx.fillRect(2+pl.x*s|0,2+pl.y*s|0,3,3);mmx.fillStyle='#9fb0bd';mmx.font='7px monospace';mmx.fillText('CUEVA',3,58);return}
+ if(OUT){if(zone=='cave'){mmx.fillStyle='#141210';mmx.fillRect(2,2,72,48);const s=.133;COBS.slice(5).forEach(o=>{mmx.fillStyle='#2e2a26';mmx.fillRect(2+o[0]*s|0,2+o[1]*s|0,Math.max(1,o[2]*s|0),Math.max(1,o[3]*s|0))});NODES.forEach(n=>{if(nodeOn(n)){mmx.fillStyle=n.t=='silicio'?'#5fe0d0':'#c2703d';mmx.fillRect(2+n.x*s|0,2+n.y*s|0,1,2)}});mmx.fillStyle='#e0a84a';mmx.fillRect(1,2+170*s|0,3,6);mmx.fillStyle=ts%600<300?'#fff':'#e5574f';mmx.fillRect(2+pl.x*s|0,2+pl.y*s|0,3,3);if(S.anaOn&&ANA){mmx.fillStyle='#e57fb0';mmx.fillRect(2+ANA.x*s|0,2+ANA.y*s|0,2,2)}mmx.fillStyle='#9fb0bd';mmx.font='7px monospace';mmx.fillText('CUEVA',3,58);return}
   mmx.fillStyle='#2a1f16';mmx.fillRect(2,2,72,48);const s=.09;OBS.slice(5).forEach(o=>{mmx.fillStyle='#5a5048';mmx.fillRect(2+o[0]*s|0,2+o[1]*s|0,Math.max(1,o[2]*s|0),Math.max(1,o[3]*s|0))});
   ITEMS.forEach(i=>{if(!S.pc.includes(i.id)){mmx.fillStyle=i.t=='c'?'#4fc3d9':'#5fd08a';mmx.fillRect(2+i.x*s|0,2+i.y*s|0,2,2)}});
   if(S.pc.includes('m0'))NODES.forEach(n=>{if(nodeOn(n)){mmx.fillStyle=n.t=='metal'?'#9fb0bd':n.t=='cobre'?'#c2703d':n.t=='iman'?'#e5574f':'#aaa';mmx.fillRect(2+n.x*s|0,2+n.y*s|0,1,2)}});
- MONO.forEach(m=>{mmx.fillStyle=S.pc.includes(m.id)?'#6a3f8a':'#c46bff';mmx.fillRect(2+m.x*s|0,2+m.y*s|0,2,3)});mmx.fillStyle='#e0a84a';mmx.fillRect(1,2+148*s|0,3,6);mmx.fillStyle=ts%600<300?'#fff':'#e5574f';mmx.fillRect(2+pl.x*s|0,2+pl.y*s|0,3,3);mmx.fillStyle='#9fb0bd';mmx.font='7px monospace';mmx.fillText('SUPERFICIE',3,58);return}
+ MONO.forEach(m=>{mmx.fillStyle=S.pc.includes(m.id)?'#6a3f8a':'#c46bff';mmx.fillRect(2+m.x*s|0,2+m.y*s|0,2,3)});mmx.fillStyle='#e0a84a';mmx.fillRect(1,2+148*s|0,3,6);mmx.fillStyle=ts%600<300?'#fff':'#e5574f';mmx.fillRect(2+pl.x*s|0,2+pl.y*s|0,3,3);if(S.anaOn&&ANA){mmx.fillStyle='#e57fb0';mmx.fillRect(2+ANA.x*s|0,2+ANA.y*s|0,2,2)}mmx.fillStyle='#9fb0bd';mmx.font='7px monospace';mmx.fillText('SUPERFICIE',3,58);return}
  const adj=(a,b)=>Math.abs(GP[a][0]-GP[b][0])+Math.abs(GP[a][1]-GP[b][1])==1,kn=i=>S.vis[i]||GP.some((_,j)=>S.vis[j]&&adj(i,j)),C=i=>[3+GP[i][0]*18,3+GP[i][1]*14];
  mmx.fillStyle='#3b4d5e';GP.forEach((_,i)=>{if(!kn(i))return;GP.forEach((_,j)=>{if(j>i&&adj(i,j)&&kn(j)){const a=C(i),b=C(j);mmx.fillRect(Math.min(a[0],b[0])+8,Math.min(a[1],b[1])+6,Math.abs(a[0]-b[0])||2,Math.abs(a[1]-b[1])||2)}})});
  GP.forEach((_,i)=>{if(!kn(i))return;const[x,y]=C(i),cur=i==S.room;mmx.fillStyle=cur?'#4fc3d9':S.vis[i]?'#2a3846':'#141b22';mmx.fillRect(x,y,16,12);mmx.strokeStyle=ROOMS[i].c;mmx.strokeRect(x+.5,y+.5,15,11);
@@ -716,7 +761,7 @@ function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAni
  PD[r](ts);if(S.mad>=40)for(let k=0;k<4;k++){const gx=24+((r*53+k*97)%250),gy=24+((r*31+k*41)%130),c='rgba(150,80,200,'+Math.min(.8,(S.mad-30)/70).toFixed(2)+')';R_(c,gx,gy,1,6);R_(c,gx,gy+2,5,1);R_(c,gx+4,gy,1,6);R_(c,gx+2,gy+4,1,3)}
  R_('#33424f',144,16,32,20);R_('#1a232c',144,34,32,2);
  if(r==1){R_('#33424f',48,16,24,20);R_('#1a232c',48,34,24,2)}
-  drawPl(ts);
+  drawPl(ts);drawAna(ts);
  /* oscuridad */
  const cn=r+1,crep=cn?S['ch'+cn]:true,rep=S.lights[r],flk=!rep&&fl,lamps=[40,100,160,280];
  kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);
