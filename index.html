@@ -377,7 +377,13 @@ function tick(){
  hud();if(S.t%3==0)save()}
 setInterval(tick,1000);
 $('#bt').onclick=()=>{for(let i=0;i<30;i++)tick()};
-$('#br').onclick=()=>{if(confirm('¿Borrar el progreso y reiniciar?')){S=DEF();save();pl.x=152;pl.y=130;hud()}};
+$('#br').onclick=()=>{if(!confirm('¿Borrar el progreso y reiniciar?'))return;
+ S=DEF();save();
+ OUT=false;setZone('surf');zone='surf';ep=null;ANA=null;CR=[];crT=3;nq=[];warnM=0;paused=false;
+ ben=false;loreOpen=false;manOpen=false;fabOpen=false;manPrev=false;
+ $('#pau').hidden=true;$('#bp').classList.remove('pri');$('#lore').hidden=true;$('#man').hidden=true;$('#fab').hidden=true;
+ pl.x=152;pl.y=130;pl.d='u';pl.lock=0;pl.sl=0;pl.ia=0;pl.mv=0;pl.dust=[];
+ mapKey='';lgK=null;hud();showIntro()};
 
 /* ---------- Mapa y movimiento ---------- */
 const GP=[[1,2],[1,1],[2,1],[0,1],[0,0],[2,2],[1,3],[2,0],[2,3],[3,2]];
@@ -1141,5 +1147,6 @@ $('#mn').onclick=e=>{const b=e.target.closest('button');if(b)manShow(b.dataset.m
 $('#mq').oninput=()=>{const r=manNav($('#mq').value);if(r.length&&!r.some(x=>x.id==manCur))manShow(r[0].id)};
 $('#mx').onclick=closeMan;$('#bm2').onclick=()=>openMan();$('#bman').onclick=()=>openMan('c'+S.cur);
 hud();requestAnimationFrame(loop);
-if(!S.seen)showLore('COLONIA CERO','Año 3 de la misión. Colonia Cero dejó de transmitir hace once meses. Despiertas solo en la Bahía de Llegada: las luces parpadean, los sistemas fallan uno tras otro y no sabes por qué. Hay marcas en las paredes que no figuran en los planos.<br><br>Repara la base, cuida tu oxígeno, tu comida y tu cordura. Y anota todo lo que encuentres.<br><br>En tu muñeca llevas el Fabricador (tecla F): ensambla componentes a partir de materiales en bruto, y recuerdas cómo hacerlos.<br><br>El Manual de campo (tecla M) explica la electrónica y el código que necesitas, con pistas y soluciones.',()=>{S.seen=1;note('ev','Aterrizaje en Colonia Cero. Objetivo: restablecer los sistemas de la base.');save()});
+function showIntro(){showLore('COLONIA CERO','Año 3 de la misión. Colonia Cero dejó de transmitir hace once meses. Despiertas solo en la Bahía de Llegada: las luces parpadean, los sistemas fallan uno tras otro y no sabes por qué. Hay marcas en las paredes que no figuran en los planos.<br><br>Repara la base, cuida tu oxígeno, tu comida y tu cordura. Y anota todo lo que encuentres.<br><br>En tu muñeca llevas el Fabricador (tecla F): ensambla componentes a partir de materiales en bruto, y recuerdas cómo hacerlos.<br><br>El Manual de campo (tecla M) explica la electrónica y el código que necesitas, con pistas y soluciones.',()=>{S.seen=1;note('ev','Aterrizaje en Colonia Cero. Objetivo: restablecer los sistemas de la base.');save()})}
+if(!S.seen)showIntro();
 </script></body></html>
