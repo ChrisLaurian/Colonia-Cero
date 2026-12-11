@@ -81,15 +81,23 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 #main,#side{min-width:0;display:flex;flex-direction:column;gap:8px}
 #main>*,#side>*{margin:0}
 @media(min-width:1000px){
- #app{padding:clamp(8px,1.4vw,18px)}
- #layout{grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px)}
- #main{--sw:min(100%,calc((100vh - 250px)*1.66667))}
- #stage,#bar,#pad{max-width:var(--sw);margin-inline:auto}
- #stage{width:100%}
- #bar{justify-content:center}
- #side #below{flex-direction:column}
+ html,body{height:100%;overflow:hidden}
+ #app{height:100dvh;display:flex;flex-direction:column;padding:clamp(8px,1.2vw,14px);gap:8px}
+ #hud{flex:none}
+ #layout{flex:1;min-height:0;margin-top:0;align-items:stretch;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px)}
+ #main{min-height:0;--sw:100%;--sw:min(100%,calc((100dvh - 230px)*1.66667));--sw:min(100%,calc((100vh - 230px)*1.66667))}
+ #stage,#pad{width:var(--sw);max-width:100%;margin-inline:auto;flex:none}
+ #bar{flex:none;max-width:var(--sw);margin-inline:auto;justify-content:center}
+ #side{min-height:0;overflow:auto}
+ #side>*{flex:none}
+ #side #below{flex:1;min-height:0;flex-direction:column}
+ #side #log{display:flex;flex-direction:column;min-height:0}
+ #side #ll{max-height:none;flex:1;min-height:70px;overflow:auto}
  #side #mm{width:100%;max-width:260px}
  #inv{flex-direction:column}
+}
+@media(min-width:1000px) and (pointer:coarse){
+ #main{--sw:min(100%,calc((100dvh - 290px)*1.66667));--sw:min(100%,calc((100vh - 290px)*1.66667))}
 }
 </style></head><body>
 <div id="app">
@@ -106,7 +114,6 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <button id="bi" class="pri">Interactuar (E)</button><button id="bp">Pausa (P)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
 <button id="bt">Avanzar 30 s</button>
 <button id="br">Reiniciar partida</button>
-<span class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</span>
 </div>
 <div id="pad"><button data-k="arrowleft">&#9664;</button><button data-k="arrowup">&#9650;</button><button data-k="arrowdown">&#9660;</button><button data-k="arrowright">&#9654;</button></div>
 </div>
@@ -115,10 +122,12 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <div id="anast" class="hint" hidden></div>
 <div id="below"><canvas id="mm" width="76" height="60" aria-label="Minimapa"></canvas><div id="log"></div></div>
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
+<details><summary class="hint">Cómo jugar</summary>
+<p class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</p>
+<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa, gris = capítulo pendiente. Los 10 capítulos se desbloquean en orden. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
+</details>
 </aside>
 </div>
-
-<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa, gris = capítulo pendiente. Los 10 capítulos se desbloquean en orden. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
 </div>
 
 <div id="man" hidden><div class="mp"><div class="mh"><b>MANUAL DE CAMPO · COLONIA CERO</b><input id="mq" type="search" placeholder="Buscar en el manual..." aria-label="Buscar en el manual"><button id="mx">Cerrar (M)</button></div><div class="mb"><nav id="mn"></nav><article id="ma"></article></div></div></div>
