@@ -46,6 +46,17 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 #below{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#mm{width:200px;aspect-ratio:76/60;flex:none;background:#05080b;border:1px solid var(--ln)}#lore,#fab{position:absolute;inset:0;background:#05080bf2;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}#lore[hidden],#fab[hidden]{display:none}.rr{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0;font-size:12px}.lp{max-width:560px;border:1px solid #6a3f8a;background:#0c1018;padding:14px 16px}.lp h3{margin:0 0 8px;color:#c46bff;letter-spacing:.1em;font-size:14px}.lp p{margin:0 0 12px;font-size:14px;line-height:1.55}.lf button{padding:2px 6px;font-size:11px;margin:0 2px}.lf button.on{border-color:var(--ac);color:var(--ac)}#ll{max-height:190px;overflow:auto;margin-top:6px}.le{margin:3px 0;font-size:12px}@media(max-width:700px){#below{flex-direction:column}#mm{width:100%;max-width:240px}}#suit{position:absolute;left:6px;top:6px;z-index:2;background:#05080bcc;border:1px solid var(--ln);padding:3px 6px;font-size:12px;display:none;pointer-events:none}details{margin-top:8px}#log{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn);padding:6px 8px}#ctl input{width:160px;vertical-align:middle}#ctl button{touch-action:none}
 #stage.crazy canvas{filter:hue-rotate(250deg) saturate(2) contrast(1.15);animation:jit .12s infinite}
 #stage.crazy:before{content:"";position:absolute;inset:0;background:rgba(150,0,100,.3);pointer-events:none;z-index:2}
+#pau{position:absolute;inset:0;background:#05080bd9;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#pau[hidden]{display:none}#pau b{font:700 clamp(22px,6vw,46px) "Courier New",monospace;color:var(--ac);letter-spacing:.32em;text-shadow:0 0 14px #e0a84a88}#pau small{color:var(--mu)}
+#inv{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ipt{background:var(--pn);border:1px solid var(--ln);padding:6px 8px}
+.ipt>b{font-size:10px;color:var(--mu);display:block;margin-bottom:4px;letter-spacing:.09em}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.tl{display:inline-flex;align-items:center;gap:3px;background:#05080b;border:1px solid var(--ln);padding:2px 6px;font-size:14px;line-height:1;border-radius:2px}
+.tl i{font-style:normal}.tl u{font-size:11px;text-decoration:none;color:var(--tx);font-weight:700}
+.tl.zero{opacity:.4}.tl.lo{border-color:var(--bad);background:#2a1113}.tl.lo u{color:#ff8a84}
+.ric{width:20px;text-align:center;font-size:16px;flex:none}
+.rr>.rmid{flex:1;min-width:0}
 @keyframes jit{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(0,0)}}
 #alert{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 clamp(18px,5vw,40px) "Courier New",monospace;color:#ff5ad0;text-shadow:0 0 12px #ff008c,2px 0 #00f0ff,-2px 0 #ff0050;letter-spacing:.15em;opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
 @media(prefers-reduced-motion:reduce){#stage.crazy canvas{animation:none}}
@@ -73,15 +84,15 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <div class="st h" id="sh"><b>VIDA</b> <span id="vh"></span><i><u id="bh"></u></i></div>
 <div id="clock"><b id="ck"></b><br><span id="wv"></span></div>
 </header>
-<div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="wx"></div><div id="alert" role="alert"></div><div id="suit"></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="toast"></div></div>
+<div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="wx"></div><div id="alert" role="alert"></div><div id="suit"></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="pau" hidden><b>PAUSA</b><small>Pulsa P o el botón para continuar</small><button id="bp2" class="pri">Continuar</button></div><div id="toast"></div></div>
 <div id="bar">
-<button id="bi" class="pri">Interactuar (E)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
+<button id="bi" class="pri">Interactuar (E)</button><button id="bp">Pausa (P)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
 <button id="bt">Avanzar 30 s</button>
 <button id="br">Reiniciar partida</button>
-<span class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola</span>
+<span class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</span>
 </div>
 <div id="pad"><button data-k="arrowleft">&#9664;</button><button data-k="arrowup">&#9650;</button><button data-k="arrowdown">&#9660;</button><button data-k="arrowright">&#9654;</button></div>
-<div id="invbar" class="hint"></div>
+<div id="inv" aria-label="Inventario"></div>
 <div id="below"><canvas id="mm" width="76" height="60" aria-label="Minimapa"></canvas><div id="log"></div></div>
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
 
@@ -322,7 +333,7 @@ const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,foo
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
 function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),ben=false;
-const pl={x:152,y:130,d:'u',t:0,ia:0,mv:0,dust:[]},K={};let ep=null,warnM=0,OUT=false;
+const pl={x:152,y:130,d:'u',t:0,ia:0,mv:0,dust:[]},K={};let ep=null,warnM=0,OUT=false,paused=false;
 const cv=$('#cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
 const dk=document.createElement('canvas');dk.width=W;dk.height=H;const kx=dk.getContext('2d');
 const dusk=()=>{const p=(S.t%DAY)/DAY;return (1-Math.cos(p*6.2831853))/2};
@@ -333,7 +344,7 @@ let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1
 /* ---------- HUD ---------- */
 let mapKey='',lgK=null;
 function hud(){
-S.vis[S.room]=1;$('#invbar').textContent='Materiales: '+Object.keys(MN).map(k=>MN[k]+' '+S.mat[k]).join(' · ')+' | Componentes: Resistencia '+S.inv.res+' · LED '+S.inv.led+' · Sensor '+S.inv.sensor+' · Motor '+S.inv.motor+' · Relé '+S.inv.rele;const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
+S.vis[S.room]=1;renderInv();const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
  const set=(k,v)=>{$('#b'+k).style.width=v+'%';$('#v'+k).textContent=Math.round(v)};
  set('o',S.ox);set('f',S.food);set('m',S.mad);set('h',S.hp);$('#sh').classList.toggle('lo',S.hp<30);
  $('#so').classList.toggle('lo',S.ox<30);
@@ -343,6 +354,7 @@ S.vis[S.room]=1;$('#invbar').textContent='Materiales: '+Object.keys(MN).map(k=>M
  if(mapKey!==S.room+'|'+S.ch1+S.ch2+S.ch3){mapKey=S.room+'|'+S.ch1+S.ch2+S.ch3;$('#map').innerHTML=ROOMS.map((r,i)=>{const on=i<10&&!S['ch'+(i+1)]&&avail(i+1);return`<button data-r="${i}" class="${i==S.room?'cur':''}"><span class="${on?'w':'wl'}">&#128295;</span> ${r.n}<br><span class="hint">${i<10?(S['ch'+(i+1)]?'reparado':avail(i+1)?'avería activa':'bloqueado'):'pendiente'}</span></button>`}).join('')}}
 $('#map').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(zone!='surf'){setZone('surf');zone='surf'}OUT=false;S.room=+b.dataset.r;pl.x=152;pl.y=130;hud();save()};
 function tick(){
+ if(paused)return;
  S.t++;if(OUT){S.suit=Math.max(0,S.suit-(.45+.35*dusk())-(S.storm?.4:0));if(S.suit<=0)exitOut(1)}else S.suit=Math.min(100,S.suit+6);if(S.ch1)S.ox=Math.min(100,S.ox+1.5);else if(S.t>=FAIL_T){if(S.t==FAIL_T)note('ev','Alarma en soporte vital: el motor del extractor y su filtro se degradan.');if(S.t==FAIL_T)toast('Alarma: el motor del extractor y su filtro se están degradando. El oxígeno empieza a bajar.');S.ox=Math.max(0,S.ox-.15)}
  S.food=Math.max(0,S.food-.012);
  if(S.leak&&S.t>=S.leakT){S.leak=0;toast('La esclusa vuelve a sellar: fin de la fuga de oxígeno.');note('ev','La esclusa recupera el sellado: la fuga de oxígeno ha cesado.')}
@@ -369,12 +381,12 @@ function solids(){if(OUT)return OBS;const r=S.room,d=D4(r),a=[];
  PR[r].forEach(q=>a.push([q[0],q[1],q[2],q[3]]));return a}
 const hit=(a,b)=>a.x<b[0]+b[2]&&a.x+10>b[0]&&a.y<b[1]+b[3]&&a.y+10>b[1];
 function mv(a,b){const n={x:pl.x+a,y:pl.y+b};if(!solids().some(r=>hit(n,r))){pl.x=n.x;pl.y=n.y}}
-function step(dt){pl.sl=Math.max(0,(pl.sl||0)-dt);pl.lock=Math.max(0,(pl.lock||0)-dt);pl.ia=Math.max(0,pl.ia-dt);pl.dust=pl.dust.filter(d=>(d.l-=dt)>0);if(ben||manOpen){pl.mv=0;return}
+function step(dt){if(paused)return;pl.sl=Math.max(0,(pl.sl||0)-dt);pl.lock=Math.max(0,(pl.lock||0)-dt);pl.ia=Math.max(0,pl.ia-dt);pl.dust=pl.dust.filter(d=>(d.l-=dt)>0);if(ben||manOpen){pl.mv=0;return}
  let x=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),y=(K.arrowdown||K.s?1:0)-(K.arrowup||K.w?1:0);if(ep)[x,y]=epDir(dt);if(pl.lock>0){x=0;y=0}
  if(x||y){pl.d=x?(x>0?'r':'l'):(y>0?'d':'u')}
  pl.mv=!!(x||y);if(pl.mv){pl.t+=dt;if(Math.random()<dt*9)pl.dust.push({x:pl.x+4,y:pl.y+9,l:.35})}if(x&&y){x*=.707;y*=.707}const sp=ep?55:(OUT&&S.ch7?95:70);mv(x*sp*dt,0);mv(0,y*sp*dt);
  if(OUT){crStep(dt);if(zone=='cave'&&pl.x<3&&pl.y>146&&pl.y<194){exitCave();return}if(zone=='surf'&&pl.x<3&&pl.y>148&&pl.y<192){exitOut();return}collect()}else if(pl.x>W-8)go(1,0,T+2,pl.y);else if(pl.x<-2)go(-1,0,W-T-12,pl.y);else if(pl.y<-2)go(0,-1,pl.x,H-T-12);else if(pl.y>H-8)go(0,1,pl.x,T+2)}
-function act(){if(ben||ep)return;pl.ia=.5;if(OUT){actOut();return}const r=S.room,cxp=pl.x+5,cyp=pl.y+5;
+function act(){if(ben||ep||paused)return;pl.ia=.5;if(OUT){actOut();return}const r=S.room,cxp=pl.x+5,cyp=pl.y+5;
  if(r==1&&Math.hypot(cxp-60,cyp-30)<34){diary();return}
  if(r==4){const bi=PR[4].findIndex(q=>Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<30);if(bi>=0){harvest(bi);return}}
  if(r==5){const q=PR[5][0];if(Math.hypot(cxp-(q[0]+q[2]/2),cyp-(q[1]+q[3]/2))<32){craftKnife();return}}
@@ -393,7 +405,7 @@ const LOGS=['Muestras de suelo: composición ferrosa. Algo en ellas tiene ritmo.
 function diary(){if(!S.ch2){toast('Consola de comunicaciones bloqueada: los botones de transmisión no responden. Repárala en la consola central.');return}
  if(S.t-S.dl<20){toast('Transmisión en curso. Espera unos segundos.');return}
  S.dl=S.t;S.mad=Math.max(0,S.mad-(S.ch8?35:25));S.ne++;note('diary',LOGS[S.ne%LOGS.length]);hud();save();toast('Diario transmitido a la Tierra. Locura -'+(S.ch8?35:25)+'.')}
-addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
+addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
 $('#bi').onclick=act;
@@ -458,6 +470,13 @@ ts=>{const p=PR[9];for(let i=0;i<2;i++){const[x,y,w,h]=p[i];bx(x,y,w,h,'#3a2a22'
 /* ---------- Materiales, fabricador, luces y tormentas ---------- */
 let fabOpen=false;
 const MN={metal:'Metal',cobre:'Cobre',iman:'Imán',carbon:'Carbono',silicio:'Silicio'};
+const ICON={metal:{g:'⬢',c:'#b9c4cf',n:'Metal'},cobre:{g:'◆',c:'#d98a4a',n:'Cobre'},iman:{g:'▤',c:'#8a94a6',n:'Imán'},carbon:{g:'●',c:'#5f6873',n:'Carbono'},silicio:{g:'✦',c:'#9fd0ff',n:'Silicio'},
+ res:{g:'⌇',c:'#e0a84a',n:'Resistencia 220 Ω'},led:{g:'◉',c:'#5fd08a',n:'LED'},sensor:{g:'◇',c:'#4fc3d9',n:'Sensor ambiental'},motor:{g:'⚙',c:'#9b8cff',n:'Motor DC'},rele:{g:'▭',c:'#e5574f',n:'Relé de protección'}};
+const chip=(k,n,need)=>{const ic=ICON[k]||{g:'?',c:'#888',n:k},ok=need===undefined||n>=need;
+ return `<span class="tl${n<=0&&need===undefined?' zero':''}${need!==undefined&&!ok?' lo':''}" title="${ic.n}: ${n}${need!==undefined?' (necesitas '+need+')':''}"><i style="color:${ic.c}">${ic.g}</i><u>${n}${need!==undefined?'/'+need:''}</u></span>`};
+function renderInv(){$('#inv').innerHTML=
+ '<div class="ipt"><b>MATERIALES</b><div class="tiles">'+Object.keys(MN).map(k=>chip(k,S.mat[k])).join('')+'</div></div>'+
+ '<div class="ipt"><b>COMPONENTES</b><div class="tiles">'+['res','led','sensor','motor','rele'].map(k=>chip(k,S.inv[k])).join('')+'</div></div>'}
 const REC=[
 {id:'res',n:'Resistencia 220 Ω',c:{carbon:1,cobre:1},k:()=>1},
 {id:'led',n:'LED',c:{silicio:1,cobre:1},k:()=>1},
@@ -489,13 +508,15 @@ function stormTick(){if(S.storm){if(S.t>=S.storm.end)endStorm();return}
  if(S.t>=S.ns)startStorm()}
 function openFab(){if(ben||ep)return;fabOpen=true;ben=true;Object.keys(K).forEach(k=>K[k]=false);$('#fab').hidden=false;renderFab()}
 function closeFab(){fabOpen=false;ben=false;$('#fab').hidden=true}
-function renderFab(){$('#fm').innerHTML='Materiales: '+Object.keys(MN).map(k=>MN[k]+' '+S.mat[k]).join(' · ')+'<br><span class="hint">Consíguelos en la superficie, en contenedores de la base (destello amarillo) y de criaturas.</span>';
- $('#fr').innerHTML=REC.map(r=>{const ok=r.k(),cost=Object.keys(r.c).map(k=>r.c[k]+' '+MN[k]).join(' + '),can=ok&&Object.keys(r.c).every(k=>S.mat[k]>=r.c[k]);
-  return`<div class="rr"><span><b>${r.n}</b> (${S.inv[r.id]}) · ${ok?cost:'Conocimiento: '+r.kh}</span><button data-r="${r.id}" ${can?'':'disabled'}>Fabricar</button></div>`}).join('')}
+function togglePause(){if(ep||manOpen)return;paused=!paused;$('#pau').hidden=!paused;$('#bp').classList.toggle('pri',paused);Object.keys(K).forEach(k=>K[k]=false);if(!paused)last=performance.now();toast(paused?'Juego en pausa':'Reanudado')}
+function renderFab(){$('#fm').innerHTML='<div class="tiles">'+Object.keys(MN).map(k=>chip(k,S.mat[k])).join('')+'</div><span class="hint">Objetos a fabricar: revisa los ingredientes. Consíguelos en la superficie, en contenedores de la base (destello amarillo), de criaturas y de las tormentas.</span>';
+ $('#fr').innerHTML=REC.map(r=>{const ok=r.k(),can=ok&&Object.keys(r.c).every(k=>S.mat[k]>=r.c[k]),ic=ICON[r.id];
+  const cost=Object.keys(r.c).map(k=>chip(k,S.mat[k],r.c[k])).join('');
+  return`<div class="rr"><span class="ric" style="color:${ic.c}">${ic.g}</span><span class="rmid"><b>${r.n}</b> <u style="text-decoration:none;color:var(--mu)">tienes ${S.inv[r.id]}</u><br>${ok?cost:'<span class="hint">Conocimiento: '+r.kh+'</span>'}</span><button data-r="${r.id}" ${can?'':'disabled'}>Fabricar</button></div>`}).join('')}
 function craft(id){const r=REC.find(x=>x.id==id);if(!r||!r.k()||!Object.keys(r.c).every(k=>S.mat[k]>=r.c[k]))return;Object.keys(r.c).forEach(k=>S.mat[k]-=r.c[k]);S.inv[id]+=(S.ch6&&(id=='res'||id=='led'))?2:1;
  if(!S.pc.includes('cf_'+id)){S.pc.push('cf_'+id);note('find','Fabricaste por primera vez: '+r.n+'. Recordaste el procedimiento como si lo hubieras hecho mil veces.')}toast(r.n+' fabricado.');hud();renderFab();save()}
 $('#fr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)craft(b.dataset.r)};
-$('#fx').onclick=closeFab;$('#bf2').onclick=openFab;
+$('#fx').onclick=closeFab;$('#bf2').onclick=openFab;$('#bp').onclick=togglePause;$('#bp2').onclick=togglePause;
 /* ---------- Registros perdidos, cuchillo y criaturas ---------- */
 let nq=[],CR=[],crT=3;
 const NOTES=[
@@ -714,7 +735,7 @@ function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAni
  {const si=SALV[r];if(si>=0&&(S.sv[r]===undefined||S.t-S.sv[r]>=240)){const q=PR[r][si];R_((ts/300|0)%2?'#ffe28a':'#fff',q[0]+q[2]/2|0,q[1]-3,2,2)}}
  if(cn&&av&&!S['ch'+cn])wrench(156,2+bob,'#e0a84a');else if(cn&&!av)wrench(156,2+bob,'#56677a');if(r==5&&!S.ch11)wrench(62,30+bob,S.ch3&&S.sm>=2?'#6ad9ff':'#56677a');
  requestAnimationFrame(loop)}
-let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;step(dt);render(ts);drawMM(ts)}
+let last=0,pz=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;step(dt);const t2=paused?(pz||ts):ts;if(!paused)pz=ts;render(t2);drawMM(t2)}
 
 /* ---------- Banco de reparación ---------- */
 const CH={
