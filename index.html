@@ -6,7 +6,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 "Courier New",ui-monospace,monospace;overflow-x:hidden}
-#app{max-width:960px;margin:0 auto;padding:8px}
+#app{width:100%;margin:0 auto;padding:clamp(6px,1.2vw,14px)}
 button{font:inherit;background:var(--pn);color:var(--tx);border:1px solid var(--ln);padding:6px 10px;cursor:pointer;border-radius:2px}
 button:hover{border-color:var(--ac)}button:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
 button.pri{background:var(--ac);color:#15110a;border-color:var(--ac);font-weight:700}
@@ -76,6 +76,21 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 #pad{display:none;gap:6px;justify-content:center;margin-bottom:8px}#pad button{width:60px;height:48px;touch-action:none}
 @media(pointer:coarse){#pad{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Disposición responsiva a ancho completo ---------- */
+#layout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}
+#main,#side{min-width:0;display:flex;flex-direction:column;gap:8px}
+#main>*,#side>*{margin:0}
+@media(min-width:1000px){
+ #app{padding:clamp(8px,1.4vw,18px)}
+ #layout{grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px)}
+ #main{--sw:min(100%,calc((100vh - 250px)*1.66667))}
+ #stage,#bar,#pad{max-width:var(--sw);margin-inline:auto}
+ #stage{width:100%}
+ #bar{justify-content:center}
+ #side #below{flex-direction:column}
+ #side #mm{width:100%;max-width:260px}
+ #inv{flex-direction:column}
+}
 </style></head><body>
 <div id="app">
 <header id="hud">
@@ -85,6 +100,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <div class="st h" id="sh"><b>VIDA</b> <span id="vh"></span><i><u id="bh"></u></i></div>
 <div id="clock"><b id="ck"></b><br><span id="wv"></span></div>
 </header>
+<div id="layout"><div id="main">
 <div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="wx"></div><div id="alert" role="alert"></div><div id="suit"></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="pau" hidden><b>PAUSA</b><small>Pulsa P o el botón para continuar</small><button id="bp2" class="pri">Continuar</button></div><div id="toast"></div></div>
 <div id="bar">
 <button id="bi" class="pri">Interactuar (E)</button><button id="bp">Pausa (P)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
@@ -93,10 +109,14 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <span class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</span>
 </div>
 <div id="pad"><button data-k="arrowleft">&#9664;</button><button data-k="arrowup">&#9650;</button><button data-k="arrowdown">&#9660;</button><button data-k="arrowright">&#9654;</button></div>
+</div>
+<aside id="side">
 <div id="inv" aria-label="Inventario"></div>
 <div id="anast" class="hint" hidden></div>
 <div id="below"><canvas id="mm" width="76" height="60" aria-label="Minimapa"></canvas><div id="log"></div></div>
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
+</aside>
+</div>
 
 <p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa, gris = capítulo pendiente. Los 10 capítulos se desbloquean en orden. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
 </div>
