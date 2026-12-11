@@ -341,7 +341,7 @@ const dk=document.createElement('canvas');dk.width=W;dk.height=H;const kx=dk.get
 const dusk=()=>{const p=(S.t%DAY)/DAY;return (1-Math.cos(p*6.2831853))/2};
 const night=()=>dusk()>=.5;
 const SIGS=['✦ ☽ ✦','◈ ⟁ ◈','⁂ ✶ ⁂','⟁ ✧ ⟁','☍ ◬ ☍','✷ ⸎ ✷','❖ † ❖','✶ ✕ ✶'];
-let tt=0,ltM=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;ltM=Date.now();clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,3200)}
+let tt=0,ltM=0,lastDur=0;function toast(m,ms){const e=$('#toast');e.textContent=m;e.style.opacity=1;ltM=Date.now();lastDur=ms||4200;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,lastDur)}
 
 /* ---------- HUD ---------- */
 let mapKey='',lgK=null;
@@ -482,9 +482,9 @@ const THINK=[
 {c:()=>monLit()<6,t:'Van seis monolitos. Cada uno me enseña algo del mundo y algo de mí que preferiría no haber sabido.'},
 {c:()=>!S.ch10,t:'Todavía queda un capítulo. Siempre queda uno. Reparar es lo único que mantiene la puerta cerrada. O lo que la abre.'},
 {c:()=>true,t:'La base aguanta. Por ahora. Seguiré reparando: es lo que hago. Es lo que llevo haciendo desde antes de recordar.'}];
-function canSpeak(){return Date.now()-ltM>6500}
+function canSpeak(){return Date.now()-ltM>lastDur+1200}
 function think(){if(!canSpeak())return false;const m=THINK.filter(e=>e.c());if(!m.length)return true;const i=(S.thn||0)%m.length;S.thn=(S.thn||0)+1;
- const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t);return true}
+ const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t,10000);return true}
 const MUSE=[
 {c:()=>OUT&&zone=='cave',t:'Aquí abajo el aire está quieto y tibio. Como respirar dentro de una boca.'},
 {c:()=>OUT&&S.storm&&S.storm.k=='rad',t:'La tormenta me llena el traje de chispas. Mañana me saldrán glifos en la piel, como a los otros.'},
@@ -505,7 +505,7 @@ const MUSE=[
 {c:()=>true,t:'Mantengo la luz encendida. No sé por qué, pero sé que hay que mantenerla.'},
 {c:()=>true,t:'Si dejo de reparar, algo se da cuenta.'}];
 function muse(){if(!canSpeak())return false;const m=MUSE.filter(e=>e.c());if(!m.length)return true;let i;for(let k=0;k<6;k++){i=Math.random()*m.length|0;if(i!==S.mul)break}S.mul=i;
- const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t);return true}
+ const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t,10000);return true}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
@@ -591,7 +591,7 @@ function salvage(r){const w=S.t-(S.sv[r]===undefined?-999:S.sv[r]);if(w<240){toa
  const L=LOOT[r],got={};for(let i=0;i<1+(Math.random()<.5?1:0);i++){const t=L[Math.random()*L.length|0];got[t]=(got[t]||0)+1;S.mat[t]++}
  toast('Chatarra recuperada: '+Object.keys(got).map(k=>'+'+got[k]+' '+MN[k]).join(', ')+'.');hud();save()}
 function fixLights(r){if(S.lights[r]){toast('Las luces de esta sala funcionan. Red: '+gridStab()+'%.');return}
- if(S.inv.res<1||S.inv.led<1){const w=[];if(S.inv.res<1)w.push('una resistencia');if(S.inv.led<1)w.push('un LED');note('ev','Pensamiento: me falta '+w.join(' y ')+' para las luces de '+rn_(r)+'.');toast('Piensas: «Me falta '+w.join(' y ')+'. Se fabrica con material de fuera; tendré que volver a la superficie por vetas o chatarra.»');return}
+ if(S.inv.res<1||S.inv.led<1){const w=[];if(S.inv.res<1)w.push('una resistencia');if(S.inv.led<1)w.push('un LED');note('ev','Pensamiento: me falta '+w.join(' y ')+' para las luces de '+rn_(r)+'.');toast('Piensas: «Me falta '+w.join(' y ')+'. Se fabrica con material de fuera; tendré que volver a la superficie por vetas o chatarra.»',10000);return}
  S.inv.res--;S.inv.led--;S.lights[r]=true;S.mad=Math.max(0,S.mad-1);note('rep','Luces reparadas en '+rn_(r)+'. Red estable al '+gridStab()+'%.');toast('Luces restauradas. Red: '+gridStab()+'%.');hud();save()}
 function reinforce(){if(S.inv.rele>0&&S.shield<3){S.inv.rele--;S.shield++;note('rep','Reforcé la red con un relé de protección ('+S.shield+'/3). Las tormentas dañarán menos.');hud();save();return'Relé instalado: red reforzada ('+S.shield+'/3).'}
  return'Red eléctrica estable (refuerzos '+S.shield+'/3). Con un relé fabricado puedes reforzarla contra tormentas.'}
@@ -620,7 +620,7 @@ function renderFab(){const recs=REC.map(r=>({r,ok:r.k(),can:r.k()&&Object.keys(r
   return`<div class="rr"><span class="ric" style="color:${ic.c}">${ic.g}</span><span class="rmid"><b>${r.n}</b> <u style="text-decoration:none;color:var(--mu)">tienes ${S.inv[r.id]}</u><br>${ok?cost:'<span class="hint">Conocimiento: '+r.kh+'</span>'}</span><button data-r="${r.id}"${can?'':' class="dis"'}>Fabricar</button></div>`}).join('')}
 function craft(id){const r=REC.find(x=>x.id==id);if(!r||!r.k())return;
  const need=Object.keys(r.c).filter(k=>S.mat[k]<r.c[k]);
- if(need.length){const nm=need.map(k=>MN[k]).join(' y ');note('ev','Pensamiento: me falta '+nm+' para '+r.n+'; tendré que obtenerlo fuera.');toast('Piensas: «Me falta '+nm+'. Está fuera, en las vetas o en la chatarra. Tendré que salir a buscarlo.»');return}
+ if(need.length){const nm=need.map(k=>MN[k]).join(' y ');note('ev','Pensamiento: me falta '+nm+' para '+r.n+'; tendré que obtenerlo fuera.');toast('Piensas: «Me falta '+nm+'. Está fuera, en las vetas o en la chatarra. Tendré que salir a buscarlo.»',10000);return}
  Object.keys(r.c).forEach(k=>S.mat[k]-=r.c[k]);S.inv[id]+=(S.ch6&&(id=='res'||id=='led'))?2:1;
  if(!S.pc.includes('cf_'+id)){S.pc.push('cf_'+id);note('find','Fabricaste por primera vez: '+r.n+'. Recordaste el procedimiento como si lo hubieras hecho mil veces.')}toast(r.n+' fabricado.');hud();renderFab();save()}
 $('#fr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)craft(b.dataset.r)};
