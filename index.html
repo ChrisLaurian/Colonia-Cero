@@ -420,10 +420,16 @@ const CTRL=['Recepción correcta, Colonia Cero. Informe archivado. Mantenga la l
 'Hemos medido el retraso de la señal. No es de la distancia: son tres pulsos. Siempre tres pulsos.',
 'No estamos en la Tierra, Colonia Cero. No sabría decirle dónde estamos. Solo sé que llevamos aquí más tiempo del que admite la misión.',
 'Sé lo que hay tras la puerta: me lo contó usted. Hará mucho. Antes de que lo olvidara.'];
-function controlReply(){let i=Math.min(S.ctrl,CTRL.length-1);if(i>=CTRL.length-1&&!S.pc.includes('m2'))i=CTRL.length-2;S.ctrl++;
- const m=CTRL[i],last=i>=CTRL.length-1;
+const CTRLA=['Anotado. Aunque… en el manifiesto de la misión no figura ninguna «Ana». ¿Con quién dice que habla?',
+'Le ruego que no firme informes con personas que no existen. La cámara de la esclusa no registra a nadie junto a usted.',
+'Hemos revisado los once meses. La única persona que ha caminado la llanura roja es usted.',
+'Valdés tampoco figura en ningún archivo, y sin embargo usted lo recuerda. Eso no lo hace real. Aquí también se corroe la memoria.',
+'Deje de nombrarla. Cada vez que lo hace, algo al este escribe el nombre en otra parte. No la niego: la reclamo.'];
+function controlReply(){const A=S.anaOn||S.anaLost,tbl=A?CTRLA:CTRL;let i=Math.min(S.ctrl,tbl.length-1);if(i>=tbl.length-1&&!S.pc.includes('m2'))i=tbl.length-2;S.ctrl++;
+ const m=tbl[i],last=i>=tbl.length-1;
  note('ctrl','CONTROL responde: «'+m+'»');toast('CONTROL: «'+m+'»');
- if(last)showLore('CONTROL · la voz','<i>La señal tarda siempre tres pulsos. Ninguna distancia explica tres pulsos: la voz no viene de donde dice venir.</i><br><br>«'+m+'»<br><br><b>Llevas aquí más tiempo del que recuerdas.</b>');
+ if(A)showLore('CONTROL · la voz','<i>Preguntas por Ana. La respuesta tarda los tres pulsos de siempre.</i><br><br>«'+m+'»'+(last?'<br><br><b>No hay registro de ella en ningún archivo. Solo tu palabra. Y tu palabra, aquí, es lo que falla.</b>':''));
+ else if(last)showLore('CONTROL · la voz','<i>La señal tarda siempre tres pulsos. Ninguna distancia explica tres pulsos: la voz no viene de donde dice venir.</i><br><br>«'+m+'»<br><br><b>Llevas aquí más tiempo del que recuerdas.</b>');
  hud();save()}
 const LOOP=[
 {id:'loop1',cond:()=>S.ne>=2,t:'Escritura propia (I)',x:'Pegada al mamparo hay una página arrancada de una bitácora. Reconoces la letra: es la tuya.<br><br>«Día 1. No recuerdo aterrizar. No recuerdo la nave. Solo el frío.»<br><br>No recuerdas haber escrito esto. La tinta aún está húmeda.'},
@@ -446,7 +452,7 @@ function talkAna(){if(!S.anaOn){toast('Ana ya no está.');return}const st=S.anaS
   :st==1?['Ana responde desde dos pasos por detrás de donde creías que estaba.','«A veces me giro para comprobar que sigues ahí. Hoy no lo he necesitado; eso me asusta más.»']
   :['Le preguntas su nombre. Tarda demasiado en responder: «…Ana. Creo que Ana.»','«No recuerdo la esclusa. ¿Tú recuerdas haber salido?»','Ana sonríe. Tiene los dientes de la puerta.'];
  showLore('Ana',lines[S.anaTalk%lines.length]);if(st>=2)S.mad=Math.min(100,S.mad+1);hud()}
-function loseAna(reason){S.anaOn=0;S.anaLost=1;S.anaSt=3;ANA=null;S.mad=Math.min(100,S.mad+12);S.mat.silicio+=1;hud();save();
+function loseAna(reason){S.anaOn=0;S.anaLost=1;S.anaSt=3;ANA=null;S.mad=Math.min(100,S.mad+12);S.mat.silicio+=1;S.crep=S.t+2;hud();save();
  if(reason=='beast'){note('ev','Una criatura alcanzó a Ana.');showLore('Ana','La criatura pasa por encima de ella antes de que puedas reaccionar. No hay grito.<br><br>Cuando el polvo se posa solo queda su traje, erguido, mirando al este, igual que los dos que perdieron en la llanura roja.<br><br>Recoges un fragmento de cristal que llevaba. <i>Locura +12.</i>')}
  else{note('ev','Ana ha desaparecido.');showLore('Ana','Te giras y Ana no está. No la has oído marchar.<br><br>Junto a la esclusa encuentras su traje doblado con cuidado y una única huella que se aleja hacia el este. La puerta sigue abierta.<br><br><i>Locura +12.</i>')}}
 addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
