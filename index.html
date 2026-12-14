@@ -43,7 +43,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 #cd{flex:1;background:transparent;color:#d8e4ec;border:0;padding:6px;font:12px/18px "Courier New",monospace;white-space:pre;overflow:auto;resize:none;min-width:0}
 #dg{font-size:12px}#dg div{margin:2px 0}.e{color:var(--bad)}.k{color:var(--ok)}.wn{color:var(--ac)}
 #sr{margin:0;height:170px;overflow:auto;background:#05080b;border:1px solid var(--ln);padding:6px;color:#8fe0a8;white-space:pre-wrap;font-size:12px}
-#below{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#mm{width:200px;aspect-ratio:76/60;flex:none;background:#05080b;border:1px solid var(--ln)}#lore,#fab{position:absolute;inset:0;background:#05080bf2;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}#lore[hidden],#fab[hidden]{display:none}.rr{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0;font-size:12px}.lp{max-width:560px;border:1px solid #6a3f8a;background:#0c1018;padding:14px 16px}.lp h3{margin:0 0 8px;color:#c46bff;letter-spacing:.1em;font-size:14px}.lp p{margin:0 0 12px;font-size:14px;line-height:1.55}.lf button{padding:2px 6px;font-size:11px;margin:0 2px}.lf button.on{border-color:var(--ac);color:var(--ac)}#ll{max-height:190px;overflow:auto;margin-top:6px}.le{margin:3px 0;font-size:12px}@media(max-width:700px){#below{flex-direction:column}#mm{width:100%;max-width:240px}}#suit{position:absolute;left:6px;top:6px;z-index:2;background:#05080bcc;border:1px solid var(--ln);padding:3px 6px;font-size:12px;display:none;pointer-events:none}details{margin-top:8px}#log{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn);padding:6px 8px}#ctl input{width:160px;vertical-align:middle}#ctl button{touch-action:none}
+#below{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#mm{width:200px;aspect-ratio:76/60;flex:none;background:#05080b;border:1px solid var(--ln)}#lore,#fab,#upg{position:absolute;inset:0;background:#05080bf2;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}#lore[hidden],#fab[hidden],#upg[hidden]{display:none}.rr{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0;font-size:12px}.lp{max-width:560px;border:1px solid #6a3f8a;background:#0c1018;padding:14px 16px}.lp h3{margin:0 0 8px;color:#c46bff;letter-spacing:.1em;font-size:14px}.lp p{margin:0 0 12px;font-size:14px;line-height:1.55}.lf button{padding:2px 6px;font-size:11px;margin:0 2px}.lf button.on{border-color:var(--ac);color:var(--ac)}#ll{max-height:190px;overflow:auto;margin-top:6px}.le{margin:3px 0;font-size:12px}@media(max-width:700px){#below{flex-direction:column}#mm{width:100%;max-width:240px}}#suit{position:absolute;left:6px;top:6px;z-index:2;background:#05080bcc;border:1px solid var(--ln);padding:3px 6px;font-size:12px;display:none;pointer-events:none}details{margin-top:8px}#log{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn);padding:6px 8px}#ctl input{width:160px;vertical-align:middle}#ctl button{touch-action:none}
 #stage.crazy canvas{filter:hue-rotate(250deg) saturate(2) contrast(1.15);animation:jit .12s infinite}
 #stage.crazy:before{content:"";position:absolute;inset:0;background:rgba(150,0,100,.3);pointer-events:none;z-index:2}
 #pau{position:absolute;inset:0;background:#05080bd9;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
@@ -62,6 +62,11 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 #alert{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 clamp(18px,5vw,40px) "Courier New",monospace;color:#ff5ad0;text-shadow:0 0 12px #ff008c,2px 0 #00f0ff,-2px 0 #ff0050;letter-spacing:.15em;opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
 #storm{position:absolute;left:0;right:0;top:0;text-align:center;font:700 clamp(11px,2.4vw,17px) "Courier New",monospace;color:#ffe0aa;background:linear-gradient(180deg,rgba(64,32,0,.88),rgba(64,32,0,0));padding:5px 8px 12px;letter-spacing:.14em;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s}
 #storm.on{opacity:1}#storm.r{color:#b9ffcf;background:linear-gradient(180deg,rgba(0,54,20,.88),rgba(0,54,20,0))}
+#rlab{position:absolute;left:50%;transform:translateX(-50%);top:1.2%;max-width:80%;padding:1px 10px;background:#0b1218ee;border:1px solid #2b3b49;border-bottom:2px solid #2b3b49;color:#b6c8d6;font:700 clamp(10px,2.05vw,15px)/1.45 "Courier New",monospace;letter-spacing:.06em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none;text-shadow:0 1px 0 #000,0 0 7px #000}
+#rlab.dim{color:#65798a;border-color:#1b2733}
+#rlab:empty{display:none}
+#stage.storming #rlab{top:calc(1.6% + 34px)}
+.lp.up{max-width:640px;width:100%}
 @media(prefers-reduced-motion:reduce){#stage.crazy canvas{animation:none}}
 #wx{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .6s}
 #wx.f{opacity:1;background-color:rgba(150,190,255,.10);background-image:linear-gradient(112deg,rgba(214,232,255,.22) 0 3px,transparent 3px 13px),radial-gradient(rgba(255,255,255,.75) 1px,transparent 1.6px);background-size:auto 260px,30px 30px;animation:blizzard .8s linear infinite}
@@ -120,9 +125,9 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <div id="clock"><b id="ck"></b><br><span id="wv"></span></div>
 </header>
 <div id="layout"><div id="main">
-<div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="wx"></div><div id="alert" role="alert"></div><div id="storm" role="status"></div><div id="suit"></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="pau" hidden><b>PAUSA</b><small>Pulsa P o el botón para continuar</small><button id="bp2" class="pri">Continuar</button></div><div id="toast"></div></div>
+<div id="stage"><canvas id="cv" width="320" height="192"></canvas><div id="vg"></div><div id="wx"></div><div id="alert" role="alert"></div><div id="storm" role="status"></div><div id="rlab" aria-live="polite"></div><div id="suit"></div><div id="upg" hidden><div class="lp up"><h3>MEJORAS DEL TRAJE</h3><p id="um"></p><div id="ur"></div><button id="ux" class="pri">Cerrar (T)</button></div></div><div id="fab" hidden><div class="lp"><h3>FABRICADOR PORTÁTIL</h3><p id="fm"></p><div id="fr"></div><button id="fx">Cerrar (F)</button></div></div><div id="lore" hidden><div class="lp"><h3 id="lt"></h3><p id="lx"></p><button id="lb" class="pri">Continuar</button></div></div><div id="pau" hidden><b>PAUSA</b><small>Pulsa P o el botón para continuar</small><button id="bp2" class="pri">Continuar</button></div><div id="toast"></div></div>
 <div id="bar">
-<button id="bi" class="pri">Interactuar (E)</button><button id="bp">Pausa (P)</button><button id="bf2">Fabricador (F)</button><button id="bm2">Manual (M)</button>
+<button id="bi" class="pri">Interactuar (E)</button><button id="bp">Pausa (P)</button><button id="bf2">Fabricador (F)</button><button id="bu">Mejorar traje (T)</button><button id="bm2">Manual (M)</button>
 <button id="bt">Avanzar 30 s</button>
 <button id="br">Reiniciar partida</button>
 </div>
@@ -135,7 +140,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
 <details><summary class="hint">Cómo jugar</summary>
 <p class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</p>
-<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa. Puedes reparar las salas en el orden que quieras; las tormentas y los arranques de locura pueden volver a quemar componentes ya reparados. La bitácora abre en <b>Prioridades</b>: la lista de lo que conviene hacer ahora, para el oxígeno, el vivero y el resto. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales y bloquean la esclusa: mientras dura una tormenta no se puede salir al exterior, y si te pilla fuera el traje se agota mucho más rápido. Las criaturas solo rondan cuando tu locura pasa de 50: cuanto más sube, más aparecen y más agresivas son. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
+<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa. Puedes reparar las salas en el orden que quieras; las tormentas y los arranques de locura pueden volver a quemar componentes ya reparados. La bitácora abre en <b>Prioridades</b>: la lista de lo que conviene hacer ahora, para el oxígeno, el vivero y el resto. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. El cuchillo gasta carga con cada uso y se recarga solo al volver a la base; sirve para combatir criaturas y también para extraer material de las vetas de la superficie. Con la tecla T (o el botón Mejorar traje) gastas materiales esenciales en tres mejoras: más capacidad de aire, más blindaje y más alcance de luz. Al cerrar la esclusa, la base repara y rellena el traje (oxígeno, blindaje, foco y carga del cuchillo). Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales y bloquean la esclusa: mientras dura una tormenta no se puede salir al exterior, y si te pilla fuera el traje se agota mucho más rápido. Las criaturas solo rondan cuando tu locura pasa de 50: cuanto más sube, más aparecen y más agresivas son. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
 </details>
 </aside>
 </div>
@@ -371,7 +376,7 @@ const WIRES={1:()=>[wire('D5','c3','#e0a84a'),wire('5V','R+','#e5574f')],
 11:()=>[wire('D2','c1','#5fd08a'),wire('5V','R+','#e5574f'),wire('D8','c5','#e0a84a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')]};
 const FRESH=n=>({wires:WIRES[n](),res:false,code:CODES[n],swap:false});
 const avail=()=>true;/* todas las salas están accesibles: no hay orden obligatorio */
-const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,thk:0,rmu:0,thn:0,mul:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
+const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,thk:0,rmu:0,thn:0,mul:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,kch:100,up:{ox:0,res:0,light:0},log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
 function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load(),ben=false;
@@ -386,19 +391,19 @@ let tt=0,ltM=0,lastDur=0;function toast(m,ms){const e=$('#toast');e.textContent=
 /* ---------- HUD ---------- */
 let mapKey='',lgK=null;
 function hud(){
-S.vis[S.room]=1;renderInv();{const an=$('#anast');an.hidden=!S.anaOn;if(S.anaOn)an.textContent='Ana sigue contigo · vínculo: '+(['lúcida','distante','ausente'][S.anaSt]||'—')}const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';{const se=$('#storm');if(S.storm){se.textContent='TORMENTA '+(S.storm.k=='rad'?'DE RADIACIÓN':'FRÍA')+' · '+Math.max(0,S.storm.end-S.t)+' s · no se puede salir al exterior';se.className='on'+(S.storm.k=='rad'?' r':'')}else se.className=''}const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(S.suit)+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E]':'sin arma');
+S.vis[S.room]=1;renderInv();{const an=$('#anast');an.hidden=!S.anaOn;if(S.anaOn)an.textContent='Ana sigue contigo · vínculo: '+(['lúcida','distante','ausente'][S.anaSt]||'—')}const wxv=!!S.storm&&((OUT&&zone=='surf')||S.leak);$('#wx').className=wxv?(S.storm.k=='fria'?'f':'r'):'';{const se=$('#storm');if(S.storm){se.textContent='TORMENTA '+(S.storm.k=='rad'?'DE RADIACIÓN':'FRÍA')+' · '+Math.max(0,S.storm.end-S.t)+' s · no se puede salir al exterior';se.className='on'+(S.storm.k=='rad'?' r':'')}else se.className=''}$('#stage').classList.toggle('storming',!!S.storm);const su=$('#suit');su.style.display=OUT?'block':'none';if(OUT)su.textContent='Traje O2: '+Math.round(100*S.suit/suitMax())+'% · Muestras '+S.sm+'/8 · '+(S.ch11?'Cuchillo [E] '+Math.round(S.kch||0)+'%':'sin arma');
  const set=(k,v)=>{$('#b'+k).style.width=v+'%';$('#v'+k).textContent=Math.round(v)};
  set('o',S.ox);set('f',S.food);set('m',S.mad);set('h',S.hp);$('#sh').classList.toggle('lo',S.hp<30);
  $('#so').classList.toggle('lo',S.ox<30);
  $('#ck').textContent='Día '+(Math.floor(S.t/DAY)+1)+' · '+(dusk()>.72?'Noche':dusk()>.35?'Crepúsculo':'Día solar')+(S.storm?' · TORMENTA '+(S.storm.k=='rad'?'DE RADIACIÓN':'FRÍA'):'');
- $('#wv').textContent='Red: '+gridStab()+'% · Energía: '+(S.ch3?'estable':'inestable')+' · Capítulos '+[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]).length+'/10 · Registros '+S.nt.length+'/10 · Muestras '+S.sm+'/8 · Monolitos '+S.pc.filter(x=>/^m\d/.test(x)).length+'/6';logR();
+ $('#wv').textContent='Red: '+gridStab()+'% · Energía: '+(S.ch3?'estable':'inestable')+' · Capítulos '+[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]).length+'/10 · Registros '+S.nt.length+'/10 · Muestras '+S.sm+'/8 · Monolitos '+S.pc.filter(x=>/^m\d/.test(x)).length+'/6'+(S.ch11?' · Cuchillo '+Math.round(S.kch||0)+'%':'')+(upLv('ox')+upLv('res')+upLv('light')?' · Traje '+upLv('ox')+'/'+upLv('res')+'/'+upLv('light'):'');logR();
  $('#vg').style.opacity=(S.ox<40||S.hp<30)?Math.min(1,Math.max((40-S.ox)/30,(30-S.hp)/30)):0;
 const chKey=[1,2,3,4,5,6,7,8,9,10].map(n=>S['ch'+n]?'1':'0').join('');
  if(mapKey!==S.room+'|'+chKey){mapKey=S.room+'|'+chKey;$('#map').innerHTML=ROOMS.map((r,i)=>{const on=i<10&&!S['ch'+(i+1)];return`<button data-r="${i}" class="${i==S.room?'cur':''}"><span class="${on?'w':'wl'}">&#128295;</span> ${r.n}<br><span class="hint">${i<10?(S['ch'+(i+1)]?'reparado':on?'avería activa':'—'):'pendiente'}</span></button>`}).join('')}}
 $('#map').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(zone!='surf'){setZone('surf');zone='surf'}OUT=false;S.room=+b.dataset.r;pl.x=152;pl.y=130;hud();save()};
 function tick(){
  if(paused)return;
- S.t++;if(OUT){S.suit=Math.max(0,S.suit-(.45+.35*dusk())-(S.storm?(S.storm.k=='rad'?.95:.8):0));if(S.suit<=0)exitOut(1)}else S.suit=Math.min(100,S.suit+6);if(S.ch1)S.ox=Math.min(100,S.ox+1.5);else if(S.t>=FAIL_T){if(S.t==FAIL_T)note('ev','Alarma en soporte vital: el motor del extractor y su filtro se degradan.');if(S.t==FAIL_T)toast('Alarma: el motor del extractor y su filtro se están degradando. El oxígeno empieza a bajar.');S.ox=Math.max(0,S.ox-.15)}
+ S.t++;if(OUT){const dr=(.45+.35*dusk()+(S.storm?(S.storm.k=='rad'?.95:.8):0))*(1-.15*upLv('res'));S.suit=Math.max(0,S.suit-dr);if(S.suit<=0)exitOut(1)}else{S.suit=Math.min(suitMax(),S.suit+6);if(S.ch11)S.kch=Math.min(100,(S.kch||0)+(S.ch3?6:3))};if(S.ch1)S.ox=Math.min(100,S.ox+1.5);else if(S.t>=FAIL_T){if(S.t==FAIL_T)note('ev','Alarma en soporte vital: el motor del extractor y su filtro se degradan.');if(S.t==FAIL_T)toast('Alarma: el motor del extractor y su filtro se están degradando. El oxígeno empieza a bajar.');S.ox=Math.max(0,S.ox-.15)}
  S.food=Math.max(0,S.food-.012);
  if(S.leak&&S.t>=S.leakT){S.leak=0;toast('La esclusa vuelve a sellar: fin de la fuga de oxígeno.');note('ev','La esclusa recupera el sellado: la fuga de oxígeno ha cesado.')}
  S.mad=Math.min(100,S.mad+.02+dusk()*.015+(S.ox<30?.05:0)+(OUT?.015:0)+(S.food<=0?.05:0)+(S.storm&&S.storm.k=='rad'?.03:0)-(S.ch3?.02:0));
@@ -421,8 +426,8 @@ $('#bt').onclick=()=>{for(let i=0;i<30;i++)tick()};
 $('#br').onclick=()=>{if(!confirm('¿Borrar el progreso y reiniciar?'))return;
  S=DEF();save();
  OUT=false;setZone('surf');zone='surf';ep=null;ANA=null;CR=[];crT=3;nq=[];warnM=0;paused=false;
- ben=false;loreOpen=false;manOpen=false;fabOpen=false;manPrev=false;
- $('#pau').hidden=true;$('#bp').classList.remove('pri');$('#lore').hidden=true;$('#man').hidden=true;$('#fab').hidden=true;
+ ben=false;loreOpen=false;manOpen=false;fabOpen=false;upgOpen=false;manPrev=false;
+ $('#pau').hidden=true;$('#bp').classList.remove('pri');$('#lore').hidden=true;$('#man').hidden=true;$('#fab').hidden=true;$('#upg').hidden=true;
  pl.x=152;pl.y=130;pl.d='u';pl.lock=0;pl.sl=0;pl.ia=0;pl.mv=0;pl.dust=[];
  mapKey='';lgK=null;logF='pri';hud();showIntro()};
 
@@ -546,7 +551,7 @@ const MUSE=[
 {c:()=>true,t:'Si dejo de reparar, algo se da cuenta.'}];
 function muse(){if(!canSpeak())return false;const m=MUSE.filter(e=>e.c());if(!m.length)return true;let i;for(let k=0;k<6;k++){i=Math.random()*m.length|0;if(i!==S.mul)break}S.mul=i;
  const t=m[i].t;note('psi','Pensamiento: '+t);toast('— '+t,10000);return true}
-addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='m'){openMan();return}
+addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key.toLowerCase();if(manOpen){if(k=='escape'||(k=='m'&&e.target.tagName!='INPUT'))closeMan();return}if(loreOpen){if(k=='enter'||k=='e'||k==' '){e.preventDefault();$('#lb').click()}return}if(fabOpen){if(k=='f'||k=='escape')closeFab();return}if(upgOpen){if(k=='t'||k=='escape')closeUpg();return}if(ben)return;if(k=='p'||k=='escape'){togglePause();return}if(paused)return;if(k=='f'){openFab();return}if(k=='t'){openUpg();return}if(k=='m'){openMan();return}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();K[k]=true;if(k=='e'||k==' ')act()});
 addEventListener('keyup',e=>{K[e.key.toLowerCase()]=false});
 $('#bi').onclick=act;
@@ -617,13 +622,20 @@ const chip=(k,n,need)=>{const ic=ICON[k]||{g:'?',c:'#888',n:k},ok=need===undefin
  return `<span class="tl${n<=0&&need===undefined?' zero':''}${need!==undefined&&!ok?' lo':''}" title="${ic.n}: ${n}${need!==undefined?' (necesitas '+need+')':''}"><i style="color:${ic.c}">${ic.g}</i><u>${n}${need!==undefined?'/'+need:''}</u></span>`};
 function renderInv(){$('#inv').innerHTML=
  '<div class="ipt"><b>MATERIALES</b><div class="tiles">'+Object.keys(MN).map(k=>chip(k,S.mat[k])).join('')+'</div></div>'+
- '<div class="ipt"><b>COMPONENTES</b><div class="tiles">'+['res','led','sensor','motor','rele'].map(k=>chip(k,S.inv[k])).join('')+'</div></div>'}
+ '<div class="ipt"><b>COMPONENTES</b><div class="tiles">'+['res','led','sensor','motor','rele'].map(k=>chip(k,S.inv[k])).join('')+'</div></div>'+
+ '<div class="ipt"><b>TRAJE (tecla T)</b><div class="tiles">'+[['ox','Aire'],['res','Blindaje'],['light','Foco']].map(([k,n])=>`<span class="tl" title="${n}"><i>${n.slice(0,3).toUpperCase()}</i><u>${upLv(k)}/3</u></span>`).join('')+(S.ch11?`<span class="tl" title="Carga del cuchillo"><i>CUCH</i><u>${Math.round(S.kch||0)}%</u></span>`:'')+'</div></div>'}
 const REC=[
 {id:'res',n:'Resistencia 220 Ω',c:{carbon:1,cobre:1},k:()=>1},
 {id:'led',n:'LED',c:{silicio:1,cobre:1},k:()=>1},
 {id:'sensor',n:'Sensor ambiental',c:{silicio:1,metal:1,cobre:1},k:()=>S.ch2,kh:'repara el Capítulo 2'},
 {id:'motor',n:'Motor DC',c:{cobre:2,iman:1,metal:1},k:()=>S.ch3,kh:'repara el Capítulo 3'},
 {id:'rele',n:'Relé de protección',c:{iman:1,cobre:1,metal:1},k:()=>S.ch3,kh:'repara el Capítulo 3'}];
+const upLv=id=>(S.up&&S.up[id])||0;
+const suitMax=()=>100+40*upLv('ox');/* capacidad de aire del traje: +40 por nivel de mejora */
+const UPG=[
+{id:'ox',n:'Capacidad de aire',d:'El traje guarda más oxígeno: aguantas más tiempo en la superficie (+40% por nivel).',max:3,c:l=>({metal:3+l*2,cobre:2+l,silicio:1})},
+{id:'res',n:'Blindaje del traje',d:'Menos desgaste y menos daño de criaturas (-15% por nivel).',max:3,c:l=>({metal:3+l*2,carbon:2+l,iman:1})},
+{id:'light',n:'Foco del traje',d:'Más radio de luz donde no hay lámparas (+18 px de alcance por nivel).',max:3,c:l=>({cobre:2+l*2,silicio:1+l})}];
 const gridStab=()=>Math.min(100,S.lights.filter(Boolean).length*6+(S.ch3?25:0)+(S.ch2?5:0)+(S.ch1?5:0)+S.shield*5);
 const SALV=[3,3,2,4,-1,3,1,3,3,2],LOOT=[['metal'],['cobre','silicio'],['cobre','iman'],['silicio','carbon'],[],['metal','iman'],['metal','carbon'],['cobre','silicio'],['metal','carbon'],['iman','cobre']];
 const rn_=r=>ROOMS[r].n.replace(/^\d+\. /,'');
@@ -671,6 +683,27 @@ function craft(id){const r=REC.find(x=>x.id==id);if(!r||!r.k())return;
  if(!S.pc.includes('cf_'+id)){S.pc.push('cf_'+id);note('find','Fabricaste por primera vez: '+r.n+'. Recordaste el procedimiento como si lo hubieras hecho mil veces.')}toast(r.n+' fabricado.');hud();renderFab();save()}
 $('#fr').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)craft(b.dataset.r)};
 $('#fx').onclick=closeFab;$('#bf2').onclick=openFab;$('#bp').onclick=togglePause;$('#bp2').onclick=togglePause;
+/* ---------- Mejoras del traje (tecla T) ---------- */
+let upgOpen=false;
+function openUpg(){if(ben||ep)return;upgOpen=true;ben=true;Object.keys(K).forEach(k=>K[k]=false);$('#upg').hidden=false;renderUpg()}
+function closeUpg(){upgOpen=false;ben=false;$('#upg').hidden=true}
+function renderUpg(){
+ const miss={};
+ const rows=UPG.map(u=>{const lv=upLv(u.id),mx=lv>=u.max,cost=mx?null:u.c(lv);
+  if(cost)Object.keys(cost).forEach(k=>{if(S.mat[k]<cost[k])miss[k]=1});
+  return`<div class="rr"><span class="rmid"><b>${u.n}</b> <u style="text-decoration:none;color:var(--mu)">nivel ${lv}/${u.max}</u><br><span class="hint">${u.d}</span><br>${cost?Object.keys(cost).map(k=>chip(k,S.mat[k],cost[k])).join(''):'<span class="hint">Nivel máximo alcanzado.</span>'}</span><button data-u="${u.id}"${mx?' class="dis"':''}>${mx?'Completo':'Mejorar'}</button></div>`}).join('');
+ $('#um').innerHTML='<div class="tiles">'+Object.keys(MN).map(k=>chip(k,S.mat[k])).join('')+'</div><span class="hint">Mejora tu traje con materiales esenciales traídos del exterior: aire, blindaje y foco.</span>'+
+  (Object.keys(miss).length?'<p class="think">Para seguir mejorando el traje me falta '+Object.keys(miss).map(k=>MN[k]).join(' y ')+'. Nada de eso está aquí dentro.</p>':'');
+ $('#ur').innerHTML=rows}
+function upgrade(id){const u=UPG.find(x=>x.id==id);if(!u)return;const lv=upLv(u.id);
+ if(lv>=u.max){toast('Esa mejora ya está al máximo.');return}
+ const cost=u.c(lv),need=Object.keys(cost).filter(k=>S.mat[k]<cost[k]);
+ if(need.length){toast('Te falta '+need.map(k=>MN[k]).join(' y ')+' para mejorar el traje. Está fuera.',8000);return}
+ Object.keys(cost).forEach(k=>S.mat[k]-=cost[k]);S.up=S.up||{};S.up[u.id]=lv+1;
+ if(u.id=='ox')S.suit=suitMax();
+ note('rep','Mejora del traje: '+u.n+' nivel '+(lv+1)+'.');toast(u.n+': nivel '+(lv+1)+' de '+u.max+'.');hud();renderUpg();save()}
+$('#ur').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)upgrade(b.dataset.u)};
+$('#ux').onclick=closeUpg;$('#bu').onclick=openUpg;
 /* ---------- Registros perdidos, cuchillo y criaturas ---------- */
 let nq=[],CR=[],crT=3;
 const NOTES=[
@@ -687,7 +720,7 @@ const NOTES=[
 function scanNotes(){for(const n of NOTES)if(!S.nt.includes(n.id)&&n.c()){S.nt.push(n.id);note('lost',n.a+': '+n.t);nq.push(n)}}
 function craftKnife(){if(S.ch11){toast('Ya tienes el cuchillo electro-térmico. Úsalo con E en la superficie.');return}
  if(!S.ch3||S.sm<2){toast('Necesitas energía estable (Capítulo 3) y 2 muestras de cristal para el núcleo de la hoja.');return}openBench(11)}
-function attack(){pl.sl=.25;const i=CR.findIndex(c=>Math.hypot(pl.x+5-(c.x+5),pl.y+5-(c.y+4))<28);if(i<0)return false;CR.splice(i,1);S.kills=(S.kills||0)+1;
+function attack(){pl.sl=.25;const i=CR.findIndex(c=>Math.hypot(pl.x+5-(c.x+5),pl.y+5-(c.y+4))<28);if(i<0)return false;CR.splice(i,1);S.kch=Math.max(0,(S.kch||0)-12);S.kills=(S.kills||0)+1;
  if(!S.pc.includes('kill')){S.pc.push('kill');note('find','Primera criatura abatida. Al morir se deshizo en polvo con forma de glifos.')}{const dr=S.pc.includes('m3')?['silicio','iman','metal']:['metal','carbon'],t=dr[Math.random()*dr.length|0];S.mat[t]++;toast('Criatura abatida ('+S.kills+'). Dejó: +1 '+MN[t]+'.');hud()}return true}
 function crStep(dt){const dark=zone=='cave'||night()||(S.storm&&S.storm.k=='rad');
  if(!dark||S.mad<=50){CR=[];return}/* con la locura baja no hay criaturas: solo se acercan cuando la mente empieza a ceder */
@@ -745,8 +778,8 @@ function harvest(i){const w=S.t-S.hv[i];const cd=(S.pump||S.ch5)?30:60;if(w<cd){
  if(!S.pc.includes('hv')){S.pc.push('hv');note('find','Primera cosecha en el Invernadero: las plantas crecen bien, demasiado bien, todas inclinadas hacia la pared este.')}toast('Cosecha: +20 de comida.');hud();save()}
 /* ---------- Navegación, planeta y minimapa ---------- */
 function go(dx,dy,px,py){const n=nb(S.room,dx,dy);if(n<0){if(S.room==6&&dx==-1)enterOut();return}S.room=n;pl.x=px;pl.y=py;hud();save()}
-function enterOut(){if(S.storm){toast('Tormenta '+(S.storm.k=='rad'?'de radiación':'fría')+' en curso: la esclusa está bloqueada. Refúgiate dentro y espera a que amaine.',7000);pl.x=36;pl.d='r';pl.lock=.4;return}if(S.suit<30){toast('El traje necesita oxígeno (más de 30%). Espera a que se recargue.');pl.x=36;pl.d='r';pl.lock=.4;return}if(zone!='surf'){setZone('surf');zone='surf'}OUT=true;pl.x=36;pl.y=160;pl.d='r';pl.lock=.4;if(!S.pc.includes('out')){S.pc.push('out');note('find','Primera salida a la superficie: el suelo tiene líneas demasiado rectas para ser naturales.')}toast('Superficie. El traje consume oxígeno: vuelve a la esclusa antes de que se agote.');hud()}
-function exitOut(f){OUT=false;zone='surf';setZone('surf');CR=[];S.room=6;pl.x=36;pl.y=100;pl.d='r';pl.lock=.4;if(f){S.mad=Math.min(100,S.mad+8);S.suit=20;toast('Evacuación de emergencia: el traje se quedó sin oxígeno. Locura +8.')}else toast('Esclusa cerrada. El traje recarga oxígeno.');hud();save()}
+function enterOut(){if(S.storm){toast('Tormenta '+(S.storm.k=='rad'?'de radiación':'fría')+' en curso: la esclusa está bloqueada. Refúgiate dentro y espera a que amaine.',7000);pl.x=36;pl.d='r';pl.lock=.4;return}if(S.suit<.3*suitMax()){toast('El traje necesita oxígeno (más del 30%). Reparando traje… espera a que se recargue.',7000);pl.x=36;pl.d='r';pl.lock=.4;return}if(zone!='surf'){setZone('surf');zone='surf'}OUT=true;pl.x=36;pl.y=160;pl.d='r';pl.lock=.4;if(!S.pc.includes('out')){S.pc.push('out');note('find','Primera salida a la superficie: el suelo tiene líneas demasiado rectas para ser naturales.')}toast('Superficie. El traje consume oxígeno: vuelve a la esclusa antes de que se agote.');hud()}
+function exitOut(f){OUT=false;zone='surf';setZone('surf');CR=[];S.room=6;pl.x=36;pl.y=100;pl.d='r';pl.lock=.4;if(f){S.mad=Math.min(100,S.mad+8);S.suit=20;toast('Evacuación de emergencia: el traje se quedó sin oxígeno. Locura +8. Reparando traje…',8000)}else toast('Esclusa cerrada. REPARANDO TRAJE… recargando oxígeno'+(S.ch11?' y cuchillo':'')+' en la base.',8000);hud();save()}
 function enterCave(i){setZone('cave');zone='cave';S.cave=i;OUT=true;pl.x=40;pl.y=170;pl.d='r';pl.lock=.4;S.suit=Math.max(0,S.suit-5);CR=[];if(!S.pc.includes('cave')){S.pc.push('cave');note('find','Cueva subterránea: el aire está quieto y tibio. Las vetas de silicio brillan entre la roca.')}toast('Cueva: oscuridad total. Recoge minerales acercándote y vuelve a la salida al oeste.');hud();save()}
 function exitCave(){const c=CAVES[S.cave||0];setZone('surf');zone='surf';OUT=true;pl.x=c[0]+12;pl.y=c[1];pl.d='r';pl.lock=.4;CR=[];toast('Regresas a la superficie.');hud();save()}
 const WW=800,WH=520;
@@ -800,7 +833,18 @@ function drawNode(n,ts,g){const x=n.x-3,y=n.y-2;
  if(!g){if(n.t=='metal'){R_('#6b7a86',x,y,7,5);R_('#9fb0bd',x+1,y-1,4,2)}else if(n.t=='cobre'){R_('#8a4a28',x,y,7,5);R_('#e0a060',x+1,y+1,2,2)}else if(n.t=='iman'){R_('#333',x,y,7,5);R_('#c44',x,y,3,2);R_('#44c',x+4,y,3,2)}else if(n.t=='silicio'){R_('#12303a',x,y,7,5);R_('#5fe0d0',x+1,y+1,3,3);R_('#bff6ef',x+2,y,2,1)}else{R_('#1a1a1e',x,y,7,5);R_('#3a3a44',x+1,y+1,2,2)}}
  else if((ts/350+n.x)%3<1)R_('#fff',x+5,y-2,1,1)}
 function collect(){collectMat();for(const i of ITEMS){if(S.pc.includes(i.id))continue;if(Math.hypot(pl.x+5-i.x,pl.y+5-i.y)<12){S.pc.push(i.id);if(i.t=='c'){S.sm++;S.mat.silicio++;S.mad=Math.max(0,S.mad-4);toast('Muestra de cristal recogida ('+S.sm+'/8). Locura -4.');note('find','Muestra de cristal '+S.sm+'/8: vibra levemente cuando nadie la mira.')}else{S.food=Math.min(100,S.food+15);toast('Frutos comestibles encontrados: +15 de comida.')}hud();save()}}}
-function actOut(){if(S.ch11&&attack())return;
+/* El cuchillo también sirve para extraer material: gasta carga, como cada uso. */
+function knifeHarvest(){const n=NODES.find(n=>nodeOn(n)&&Math.hypot(pl.x+5-n.x,pl.y+5-n.y)<28);if(!n)return false;
+ S.kch=Math.max(0,(S.kch||0)-12);S.nd[n.id]=S.t;const q=2+(Math.random()<.5?1:0);S.mat[n.t]+=q;
+ if(!S.pc.includes('mt_'+n.t)){S.pc.push('mt_'+n.t);note('find','Material encontrado: '+MT[n.t]+'. Sirve para fabricar componentes (tecla F).')}
+ toast('Cortas la veta con el cuchillo: +'+q+' '+MT[n.t]+'. Carga '+Math.round(S.kch)+'%.');hud();save();return true}
+function actOut(){
+ const ncr=CR.find(c=>Math.hypot(pl.x+5-(c.x+5),pl.y+5-(c.y+4))<28);
+ const nnd=S.ch11&&NODES.find(n=>nodeOn(n)&&Math.hypot(pl.x+5-n.x,pl.y+5-n.y)<28);
+ if(S.ch11&&(ncr||nnd)){
+  if((S.kch||0)<12){toast('El cuchillo electro-térmico está descargado. Vuelve a la base para recargarlo.',7000);hud();return}
+  if(ncr||attack())return;knifeHarvest();return}
+
  if(zone=='cave'){if(Math.hypot(pl.x+5-20,pl.y+5-170)<26||pl.x<70){exitCave();return}if(anaNear()){talkAna();return}toast('Cueva: recoge minerales acercándote y vuelve a la salida, al oeste.');return}
  const n=(x,y)=>Math.hypot(pl.x+5-x,pl.y+5-y)<30,m=MONO.find(m=>n(m.x,m.y));const ci=CAVES.findIndex(c=>Math.hypot(pl.x+5-c[0],pl.y+5-c[1])<26);if(ci>=0){enterCave(ci);return}
  if(m){if(S.pc.includes(m.id)){showLore(m.t,m.s+'<br><br><i>(Ya registrado en la bitácora.)</i>');return}
@@ -896,7 +940,12 @@ function drawPl(ts){
 const R_=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(x|0,y|0,w|0,h|0)};
 function wrench(x,y,c){for(let k=0;k<6;k++)R_(c,x+k,y+6-k,2,2);R_(c,x+5,y,5,4);R_('#0a0e13',x+7,y,2,2)}
 function light(x,y,r,a){if(!r)return;const g=kx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');kx.fillStyle=g;kx.fillRect(0,0,W,H)}
-function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAnimationFrame(loop);return}
+let labR=-1,labOn=-1;
+function setLab(r,lit){/* rótulo de sala en el DOM: nítido a cualquier escala */
+ if(!lit){if(labOn!==0){labOn=0;labR=-1;$('#rlab').textContent=''}return}
+ if(labOn===1&&labR===r)return;labOn=1;labR=r;
+ const e=$('#rlab');e.textContent=ROOMS[r].n.replace(/^\d+\.\s*/,'').split(' / ')[0];e.classList.toggle('dim',!S.lights[r])}
+function render(ts){if(OUT){if(labOn!==0){labOn=0;labR=-1;$('#rlab').textContent=''}zone=='cave'?renderCave(ts):renderOut(ts);requestAnimationFrame(loop);return}
  const r=S.room,R=ROOMS[r],ni=night(),fl=ts%1700<120,so=solids();
  for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T)R_((x/T+y/T)%2?FL[r][0]:FL[r][1],x,y,T,T);
  dec(r,ts);
@@ -908,17 +957,12 @@ function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAni
   drawPl(ts);drawAna(ts);
  /* oscuridad */
  const cn=r+1,crep=cn?S['ch'+cn]:true,rep=S.lights[r],flk=!rep&&fl,lamps=[40,100,160,280];
- /* rótulo de la sala grabado en la pared */
- {const lab=ROOMS[r].n.replace(/^\d+\.\s*/,'').split(' / ')[0];
-  cx.font='7px "Courier New",monospace';cx.textBaseline='middle';cx.textAlign='center';
-  const tw=Math.min(230,cx.measureText(lab).width+12)|0,tx=(W-tw)/2|0;
-  R_('#0b1218',tx,2,tw,11);R_('#25333f',tx,2,tw,1);R_('#25333f',tx,12,tw,1);
-  cx.fillStyle=rep?'#93a9b8':'#66798c';cx.fillText(lab,W/2,8,tw-6);
-  cx.textAlign='left';cx.textBaseline='alphabetic'}
+ /* rótulo de la sala: texto nítido sobre el lienzo (no pixelado) */
+ setLab(r,rep);
  kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);
- let a=rep?.4:.88;if(ni)a+=.12;if(flk)a-=.25;if(S.dark>S.t)a=.94;
- kx.fillStyle='rgba(3,6,10,'+Math.min(.94,a)+')';kx.fillRect(0,0,W,H);
- kx.globalCompositeOperation='destination-out';light(pl.x+5,pl.y,58,.85);
+ let a=rep?.5:.93;if(ni)a+=.14;if(flk)a-=.22;if(S.dark>S.t)a=.96;
+ kx.fillStyle='rgba(3,6,10,'+Math.min(.97,a)+')';kx.fillRect(0,0,W,H);
+ kx.globalCompositeOperation='destination-out';light(pl.x+5,pl.y,58+18*upLv('light'),.85);
  lamps.forEach(x=>light(x,12,rep?85:(fl?60:0),!rep?.7:.45));
  cx.drawImage(dk,0,0);
  lamps.forEach(x=>R_(!rep&&!fl?'#2a3238':(r<3?'#e8f2f7':LC[r]),x-6,T-4,12,3));
