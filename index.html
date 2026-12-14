@@ -99,6 +99,15 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 @media(min-width:1000px) and (pointer:coarse){
  #main{--sw:min(100%,calc((100dvh - 290px)*1.66667));--sw:min(100%,calc((100vh - 290px)*1.66667))}
 }
+/* ---------- Prioridades ---------- */
+.pr{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-top:1px solid #16202a}
+.pr:first-child{border-top:0}
+.pr .pc{flex:none;font-size:10px;font-weight:700;letter-spacing:.03em;border:1px solid currentColor;border-radius:2px;padding:1px 4px;margin-top:1px;white-space:nowrap}
+.pr b{font-size:12px;font-weight:700}
+.pr .pd{display:block;font-size:11px;color:var(--mu);line-height:1.4}
+.pr.lv3{background:#2a1113}.pr.lv3 b{color:#ffb0aa}
+.pr.lv2 b{color:#e9d3a0}
+.pr.lv0{opacity:.75}
 </style></head><body>
 <div id="app">
 <header id="hud">
@@ -124,7 +133,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 <details><summary class="hint">Viaje rápido (depuración)</summary><div id="map" aria-label="Mapa de salas"></div></details>
 <details><summary class="hint">Cómo jugar</summary>
 <p class="hint">Mover: flechas o WASD · Interactuar: E, Espacio o clic en la consola · Pausa: P</p>
-<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa, gris = capítulo pendiente. Los 10 capítulos se desbloquean en orden. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
+<p class="hint">Cada sala tiene una consola con llave inglesa: ámbar = avería activa. Puedes reparar las salas en el orden que quieras; las tormentas y los arranques de locura pueden volver a quemar componentes ya reparados. La bitácora abre en <b>Prioridades</b>: la lista de lo que conviene hacer ahora, para el oxígeno, el vivero y el resto. Esclusa exterior: puerta izquierda del Hangar (sala 7). En el Invernadero, E sobre un bancal cosecha comida. En el Taller (banco de la izquierda) puedes fabricar un cuchillo eléctrico: requiere el Cap. 3 y 2 muestras de cristal. Cada sala tiene un cuadro de luces junto a la consola (necesita 1 resistencia + 1 LED del Fabricador, tecla F). Explora la superficie por biomas (peñasco, llanura, yermo rojo y planicie de cristal) buscando vetas y monolitos; las tormentas depositan materiales. Las bocas de cueva (con una luz ámbar) se abren con E: dentro, a oscuras, abundan el silicio y los cristales, pero también las criaturas; vuelve a la salida del oeste para subir. La tecla M abre el Manual de campo. El mapa permite viajar a cualquier sala para probar.</p>
 </details>
 </aside>
 </div>
@@ -146,7 +155,7 @@ svg text{fill:#9fb0bd;font-size:9px;pointer-events:none;font-family:inherit}
 </div></div></div>
 
 <script>
-const W=320,H=192,T=16,DAY=120,KEY='colonia_cero_v1',FAIL_T=45,CFG={persistRepairs:true};/* persistRepairs:false -> el sabotaje reabre capítulos ya reparados */
+const W=320,H=192,T=16,DAY=120,KEY='colonia_cero_v1',FAIL_T=45;
 const ROOMS=[
 {n:'1. Bahía de Llegada / Soporte Vital',c:'#4fc3d9',t:'Iluminación y soporte vital'},
 {n:'2. Sala de Control',c:'#9b8cff',t:'Control y comunicaciones locales'},
@@ -359,7 +368,7 @@ const WIRES={1:()=>[wire('D5','c3','#e0a84a'),wire('5V','R+','#e5574f')],
 10:()=>[wire('5V','R+','#e5574f'),wire('c1','R+','#e5574f'),wire('c3','R-','#111111'),wire('c2','A0','#e0a84a'),wire('D2','c9','#5fd08a'),wire('D7','c5','#5fd08a'),wire('c8','R-','#111111')],
 11:()=>[wire('D2','c1','#5fd08a'),wire('5V','R+','#e5574f'),wire('D8','c5','#e0a84a'),wire('c8','R-','#111111'),wire('c2','R-','#111111')]};
 const FRESH=n=>({wires:WIRES[n](),res:false,code:CODES[n],swap:false});
-const avail=n=>n==1||S['ch'+(n-1)];
+const avail=()=>true;/* todas las salas están accesibles: no hay orden obligatorio */
 const DEF=()=>Object.assign({v:2,room:0,ch1:false,ch2:false,ch3:false,ox:100,food:100,mad:10,hp:100,leak:0,leakT:0,t:0,dl:-99,cur:0,ne:0,dark:0,vis:{0:1},sm:0,pc:[],suit:100,hv:[-99,-99,-99,-99],lc:0,seen:0,nt:[],kills:0,ch11:false,anaOn:0,anaSt:0,anaHp:100,anaLost:0,anaTalk:0,ctrl:0,crep:0,thk:0,rmu:0,thn:0,mul:0,mat:{metal:0,cobre:0,iman:0,carbon:0,silicio:0},inv:{res:0,led:0,sensor:0,motor:0,rele:0},lights:[false,false,false,false,false,false,false,false,false,false],nd:{},sv:{},storm:null,ns:300,nk:'fria',swn:0,shield:0,pump:0,log:[],B:{1:FRESH(1),2:FRESH(2),3:FRESH(3),4:FRESH(4),5:FRESH(5),6:FRESH(6),7:FRESH(7),8:FRESH(8),9:FRESH(9),10:FRESH(10),11:FRESH(11)}},FRESH(1));
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&(j.v==1||j.v==2)){const d=Object.assign(DEF(),j);if(!j.B)d.B[1]={wires:j.wires,res:j.res,code:j.code};d.v=2;d.cur=0;if(!j.lights)d.lights=[!!d.ch1,!!d.ch2,!!d.ch3,false,false,false,false,false,false,false];return d}}catch(e){}return DEF()}
 function save(){try{if(S.cur)S.B[S.cur]={wires:S.wires,res:S.res,code:S.code,swap:S.swap};localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -382,7 +391,8 @@ S.vis[S.room]=1;renderInv();{const an=$('#anast');an.hidden=!S.anaOn;if(S.anaOn)
  $('#ck').textContent='Día '+(Math.floor(S.t/DAY)+1)+' · '+(dusk()>.72?'Noche':dusk()>.35?'Crepúsculo':'Día solar')+(S.storm?' · TORMENTA '+(S.storm.k=='rad'?'DE RADIACIÓN':'FRÍA'):'');
  $('#wv').textContent='Red: '+gridStab()+'% · Energía: '+(S.ch3?'estable':'inestable')+' · Capítulos '+[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]).length+'/10 · Registros '+S.nt.length+'/10 · Muestras '+S.sm+'/8 · Monolitos '+S.pc.filter(x=>/^m\d/.test(x)).length+'/6';logR();
  $('#vg').style.opacity=(S.ox<40||S.hp<30)?Math.min(1,Math.max((40-S.ox)/30,(30-S.hp)/30)):0;
- if(mapKey!==S.room+'|'+S.ch1+S.ch2+S.ch3){mapKey=S.room+'|'+S.ch1+S.ch2+S.ch3;$('#map').innerHTML=ROOMS.map((r,i)=>{const on=i<10&&!S['ch'+(i+1)]&&avail(i+1);return`<button data-r="${i}" class="${i==S.room?'cur':''}"><span class="${on?'w':'wl'}">&#128295;</span> ${r.n}<br><span class="hint">${i<10?(S['ch'+(i+1)]?'reparado':avail(i+1)?'avería activa':'bloqueado'):'pendiente'}</span></button>`}).join('')}}
+const chKey=[1,2,3,4,5,6,7,8,9,10].map(n=>S['ch'+n]?'1':'0').join('');
+ if(mapKey!==S.room+'|'+chKey){mapKey=S.room+'|'+chKey;$('#map').innerHTML=ROOMS.map((r,i)=>{const on=i<10&&!S['ch'+(i+1)];return`<button data-r="${i}" class="${i==S.room?'cur':''}"><span class="${on?'w':'wl'}">&#128295;</span> ${r.n}<br><span class="hint">${i<10?(S['ch'+(i+1)]?'reparado':on?'avería activa':'—'):'pendiente'}</span></button>`}).join('')}}
 $('#map').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(zone!='surf'){setZone('surf');zone='surf'}OUT=false;S.room=+b.dataset.r;pl.x=152;pl.y=130;hud();save()};
 function tick(){
  if(paused)return;
@@ -441,8 +451,7 @@ function act(){if(ben||ep||paused)return;pl.ia=.5;if(OUT){actOut();return}const 
  const dpn=Math.hypot(cxp-184,cyp-28);if(dpn<28&&dpn<Math.hypot(cxp-160,cyp-30)){fixLights(r);return}
   if(Math.hypot(cxp-160,cyp-30)<36){
   if(r<10){const n=r+1;
-   if(!avail(n))toast('Bloqueado: repara primero el Capítulo '+(n-1)+'.');
-   else if(!S['ch'+n])openBench(n);
+   if(!S['ch'+n])openBench(n);
    else if(r==4&&S.inv.motor>0&&!S.pump){S.inv.motor--;S.pump=1;note('rep','Instalé un motor DC como bomba de riego: los bancales rebrotan el doble de rápido.');toast('Bomba de riego instalada.');hud();save()}
    else toast(n==3?reinforce():CMSG[n])}
   S.mad=Math.max(0,S.mad-1);return}
@@ -498,7 +507,7 @@ function loseAna(reason){S.anaOn=0;S.anaLost=1;S.anaSt=3;ANA=null;S.mad=Math.min
 /* ---------- Voz interior: qué hacer y qué siente ---------- */
 const monLit=()=>S.pc.filter(x=>/^m\d/.test(x)).length;
 const THINK=[
-{c:()=>!S.ch1,t:'Soporte vital. El extractor y su filtro se degradan. Si no lo reparo, el aire se me va solo. Está en la Bahía, y tiene que ser lo primero.'},
+{c:()=>!S.ch1,t:'Soporte vital. El extractor y su filtro se degradan. Si no lo reparo, el aire se me va solo. Está en la Bahía, y el aire no espera.'},
 {c:()=>!S.ch2,t:'La consola de comunicaciones sigue muerta. Sin ella no puedo transmitir el diario, y el diario es lo único que me ordena la cabeza.'},
 {c:()=>!S.ch3,t:'La energía no está regulada. Todo lo que construya aquí va a fallar hasta que arregle el regulador.'},
 {c:()=>!S.pc.includes('out'),t:'No he pisado el exterior. Y todo lo que me falta está ahí fuera: metal, cobre, cristal. Y las respuestas.'},
@@ -627,8 +636,13 @@ function reinforce(){if(S.inv.rele>0&&S.shield<3){S.inv.rele--;S.shield++;note('
 function startStorm(){const k=S.nk,rad=k=='rad';S.storm={k,end:S.t+(rad?45:55)};
  const p=Math.max(.05,.7*(1-gridStab()/115))*(rad?1:.7)*(1-.15*S.shield),br=[];
  S.lights.forEach((on,i)=>{if(on&&Math.random()<p){S.lights[i]=false;br.push(rn_(i))}});
- const nm=rad?'de radiación':'fría';note('ev','Tormenta '+nm+'. '+(br.length?'Se dañaron las luces de: '+br.join(', ')+'.':'La red aguantó sin daños.'));
- toast('Tormenta '+nm+'.'+(br.length?' Luces dañadas: '+br.length+'.':' La red resiste.')+(OUT?(rad?' Criaturas por todas partes.':' El traje se enfría más rápido.'):''));hud();save()}
+ /* la tormenta también puede quemar un componente ya reparado */
+ const rev=[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]);
+ let broke=0;
+ if(rev.length&&Math.random()<Math.max(.08,.5*(1-gridStab()/115))*(1-.18*S.shield)){broke=rev[Math.random()*rev.length|0];S['ch'+broke]=false;S.B[broke]=FRESH(broke);mapKey=''}
+ const nm=rad?'de radiación':'fría';
+ note('ev','Tormenta '+nm+'. '+(br.length?'Se dañaron las luces de: '+br.join(', ')+'. ':'La red aguantó sin daños. ')+(broke?'La descarga quemó un componente: '+CH[broke].short+', que vuelve a estar averiado.':''));
+ toast('Tormenta '+nm+'.'+(br.length?' Luces dañadas: '+br.length+'.':'')+(broke?' ¡Componente quemado: '+CH[broke].short+'!':' La red resiste.')+(OUT?(rad?' Criaturas por todas partes.':' El traje se enfría más rápido.'):''));hud();save()}
 function endStorm(){const k=S.storm?S.storm.k:'fria';S.storm=null;S.ns=S.t+140+(Math.random()*100|0);S.nk=Math.random()<.5?'fria':'rad';S.swn=0;
  const g=k=='rad'?{silicio:2,cobre:1}:{metal:2,carbon:1,silicio:1};Object.keys(g).forEach(t=>S.mat[t]+=g[t]);const txt=Object.keys(g).map(t=>'+'+g[t]+' '+MN[t]).join(', ');
  note('find','La tormenta arrastró material del exterior hasta la esclusa: '+txt+'.');toast('La tormenta amainó. Material depositado: '+txt+'.');hud();save()}
@@ -679,14 +693,39 @@ function crStep(dt){if(zone!='cave'&&!night()&&!(S.storm&&S.storm.k=='rad')){CR=
   if(dd<10&&c.cd<=0){c.cd=1.3;const sus=S.ch9?5:10,hpd=S.ch9?6:12;S.suit=Math.max(0,S.suit-sus);S.hp=Math.max(0,S.hp-hpd);S.mad=Math.min(100,S.mad+2);toast('Una criatura te muerde: vida -'+hpd+', traje -'+sus+', locura +2.'+(S.ch11?'':' Necesitas un arma.'));hud()}
   if(S.anaOn&&ANA&&Math.hypot(ANA.x-c.x,ANA.y-c.y)<12){loseAna('beast');break}}}
 /* ---------- Bitácora, lore y cosecha ---------- */
-let loreOpen=false,logF='all';
+let loreOpen=false,logF='pri';
 const REPN={4:'Capítulo 4 reparado: sensor de temperatura del laboratorio. La lectura no baja de siete ciclos por minuto, ni con el sensor desconectado.',5:'Capítulo 5 reparado: riego automático. Las plantas giraron hacia el este antes de que la bomba arrancara.',6:'Capítulo 6 reparado: brazo del taller. El servo se detenía en ángulos que nadie programó, siempre hacia la esclusa.',7:'Capítulo 7 reparado: sensor del hangar. Midió una pared a 2 cm donde no hay pared.',8:'Capítulo 8 reparado: telégrafo de la torre. Alguien respondió en la misma clave, con tres pulsos de retraso.',9:'Capítulo 9 reparado: detector de movimiento. Las torretas apuntan al reactor, no al exterior.',10:'Capítulo 10 reparado: control del núcleo. El SCRAM funcionó, pero el reactor siguió latiendo siete pulsos.',11:'Fabricaste un cuchillo electro-térmico con un núcleo de cristal. La hoja canta en la misma nota que los monolitos.',1:'Capítulo 1 reparado: extractor de aire y piloto de emergencia. El filtro estaba corroído en horas, como si aquí el tiempo corriera distinto.',2:'Capítulo 2 reparado: consola de comunicaciones. Al reiniciarse, el ruido de fondo sonaba como una respiración lenta.',3:'Capítulo 3 reparado: regulador de energía. Los picos de tensión eran rítmicos, como un latido.'};
 const LT={lost:['REGISTRO','#c46bff'],rep:['REPARACIÓN','#e0a84a'],find:['HALLAZGO','#4fc3d9'],diary:['DIARIO','#9b8cff'],ev:['EVENTO','#e5574f'],ctrl:['CONTROL','#e57fb0'],psi:['PENSAMIENTO','#c9b6e6']};
 function note(k,t){S.log.push({d:Math.floor(S.t/DAY)+1,k,t});if(S.log.length>80)S.log=S.log.slice(-80);S.lc=(S.lc||0)+1}
-function logR(){const key=S.lc+'|'+logF;if(key===lgK)return;lgK=key;
- const fb=[['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['psi','Pensamientos'],['lost','Registros'],['ctrl','Control'],['ev','Eventos']];
+/* Lista de prioridades: qué hacer ahora, ordenado por urgencia y etiquetado por necesidad. */
+function prio(){const C={ox:'#4fc3d9',hp:'#e5574f',food:'#6fbf4a',mad:'#9b8cff',pwr:'#e0a84a',storm:'#4fc3d9',sys:'#c9d6df',mat:'#b9c4cf',equ:'#6ad9ff',prog:'#7d8d9a'},
+ LBL={ox:'OXÍGENO',hp:'VIDA',food:'COMIDA',mad:'LOCURA',pwr:'ENERGÍA',storm:'TORMENTA',sys:'SISTEMA',mat:'MATERIAL',equ:'EQUIPO',prog:'PROGRESO'},
+ P=[],add=(lv,cat,t,d)=>P.push({lv,t,d,c:C[cat]||'#c9d6df',cat:LBL[cat]||cat.toUpperCase()});
+ const cap=n=>ROOMS[n-1].n.replace(/^\d+\.\s*/,'').split(' / ')[0];
+ if(!S.ch1)add(3,'ox','Soporte vital averiado','El oxígeno baja solo. Repara la consola de la Bahía de Llegada (Cap. 1) y respira.');
+ else if(S.ox<30)add(3,'ox','Oxígeno bajo ('+Math.round(S.ox)+'%)','Vuelve a la base: el soporte vital repone el aire.');
+ if(S.leak)add(3,'ox','Fuga en la esclusa','Sella la puerta; si no, el aire se escapa'+(S.leakT>S.t?' ('+(S.leakT-S.t)+' s hasta que cierre sola).':'.'));
+ if(S.hp<40)add(3,'hp','Vida baja ('+Math.round(S.hp)+'%)','Come en el Invernadero y baja la locura: la vida se recupera en la base.');
+ if(S.food<30)add(3,'food','Comida baja ('+Math.round(S.food)+'%)','Cosecha en el Invernadero (E sobre un bancal).');
+ const cd=(S.pump||S.ch5)?30:60;if(S.food<90&&S.hv.some(x=>S.t-x>=cd))add(2,'food','Bancal listo','Ve al Invernadero y cosecha con E (comida +20).');
+ if(S.mad>=70)add(2,'mad','Locura alta ('+Math.round(S.mad)+'%)','Transmite un diario desde el terminal de la Sala de Control.');
+ if(!S.storm&&S.t>=S.ns-35)add(2,'storm','Tormenta '+(S.nk=='rad'?'de radiación':'fría')+' en '+(S.ns-S.t)+' s','Refuerza la red con relés: las tormentas queman componentes.');
+ if(!S.ch3)add(1,'pwr','Red eléctrica inestable','Repara el regulador en la Sala de Energía (Cap. 3).');
+ const off=[1,2,3,4,5,6,7,8,9,10].filter(n=>!S['ch'+n]);
+ if(off.length)add(1,'sys','Averías pendientes ('+off.length+')',off.map(n=>'Cap. '+n+' '+cap(n)).join(' · '));
+ if(!S.ch5)add(1,'food','Invernadero sin riego','Repara el Cap. 5 para cosechar más rápido.');
+ else if(S.inv.motor>0&&!S.pump)add(1,'food','Motor DC disponible','Instálalo en el Invernadero (E) y los bancales rebrotan el doble de rápido.');
+ const lit=S.lights.filter(Boolean).length;if(lit<10)add(1,'mat',(10-lit)+((10-lit)==1?' sala a oscuras':' salas a oscuras'),'Fabrica 1 resistencia + 1 LED por sala (F) y repáralas junto a la consola.');
+ if(S.inv.res<1||S.inv.led<1)add(1,'mat','Faltan componentes','Sal a la superficie por vetas y chatarra, o espera a que una tormenta deposite material.');
+ if(S.ch3&&S.sm>=2&&!S.ch11)add(1,'equ','Cuchillo eléctrico','Con 2 muestras de cristal, fabrícalo en el Taller (banco de la izquierda).');
+ add(0,'prog','Progreso','Registros '+S.nt.length+'/10 · Monolitos '+S.pc.filter(x=>/^m\d/.test(x)).length+'/6 · Sistemas '+[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]).length+'/10.');
+ return P.sort((a,b)=>b.lv-a.lv)}
+function prioHTML(){return prio().map(p=>`<div class="pr lv${p.lv}"><span class="pc" style="color:${p.c}">${p.cat}</span><span><b>${p.t}</b><span class="pd">${p.d}</span></span></div>`).join('')}
+function logR(){const key=S.lc+'|'+logF;if(key===lgK&&logF!='pri')return;lgK=key;/* las prioridades son valores vivos: se refrescan cada tick */
+ const fb=[['pri','Prioridades'],['all','Todo'],['rep','Reparaciones'],['find','Hallazgos'],['diary','Diario'],['psi','Pensamientos'],['lost','Registros'],['ctrl','Control'],['ev','Eventos']];
  const L=S.log.map(x=>typeof x=='string'?{d:'?',k:'diary',t:x}:x).filter(x=>logF=='all'||x.k==logF).slice().reverse();
- $('#log').innerHTML='<b>Bitácora</b> <span class="hint">· Registros perdidos '+S.nt.length+'/10</span> <span class="lf">'+fb.map(f=>`<button data-f="${f[0]}"${f[0]==logF?' class="on"':''}>${f[1]}</button>`).join('')+'</span><div id="ll">'+(L.length?L.map(x=>{const t=LT[x.k]||LT.ev;return`<div class="le"><span style="color:${t[1]}">[${t[0]}]</span> <span class="hint">Día ${x.d}</span> ${x.t}</div>`}).join(''):'<span class="hint">Sin entradas.</span>')+(logF=='lost'?NOTES.filter(n=>!S.nt.includes(n.id)).map(n=>'<div class="le hint">[BLOQUEADO] '+n.h+'</div>').join(''):'')+'</div>'}
+ const body=logF=='pri'?prioHTML():(L.length?L.map(x=>{const t=LT[x.k]||LT.ev;return`<div class="le"><span style="color:${t[1]}">[${t[0]}]</span> <span class="hint">Día ${x.d}</span> ${x.t}</div>`}).join(''):'<span class="hint">Sin entradas.</span>')+(logF=='lost'?NOTES.filter(n=>!S.nt.includes(n.id)).map(n=>'<div class="le hint">[BLOQUEADO] '+n.h+'</div>').join(''):'');
+ $('#log').innerHTML='<b>Bitácora</b> <span class="hint">· '+(logF=='pri'?'Prioridades en vivo · ':'')+'Registros '+S.nt.length+'/10</span> <span class="lf">'+fb.map(f=>`<button data-f="${f[0]}"${f[0]==logF?' class="on"':''}>${f[1]}</button>`).join('')+'</span><div id="ll">'+body+'</div>'}
 $('#log').onclick=e=>{const b=e.target.closest('button');if(b){logF=b.dataset.f;lgK=null;logR()}};
 function showLore(t,x,cb){$('#lt').textContent=t;$('#lx').innerHTML=x;$('#lore').hidden=false;loreOpen=true;ben=true;Object.keys(K).forEach(k=>K[k]=false);$('#lb').onclick=()=>{closeLore();if(cb)cb()};$('#lb').focus()}
 function closeLore(){$('#lore').hidden=true;loreOpen=false;ben=false}
@@ -799,7 +838,7 @@ function drawMM(ts){mmx.clearRect(0,0,76,60);
  mmx.fillStyle='#3b4d5e';GP.forEach((_,i)=>{if(!kn(i))return;GP.forEach((_,j)=>{if(j>i&&adj(i,j)&&kn(j)){const a=C(i),b=C(j);mmx.fillRect(Math.min(a[0],b[0])+8,Math.min(a[1],b[1])+6,Math.abs(a[0]-b[0])||2,Math.abs(a[1]-b[1])||2)}})});
  GP.forEach((_,i)=>{if(!kn(i))return;const[x,y]=C(i),cur=i==S.room;mmx.fillStyle=cur?'#4fc3d9':S.vis[i]?'#2a3846':'#141b22';mmx.fillRect(x,y,16,12);mmx.strokeStyle=ROOMS[i].c;mmx.strokeRect(x+.5,y+.5,15,11);
   if(!S.vis[i]){mmx.fillStyle='#7d8d9a';mmx.font='8px monospace';mmx.fillText('?',x+6,y+9)}
-  else if(i<10&&!S['ch'+(i+1)]){mmx.fillStyle=avail(i+1)?'#e0a84a':'#56677a';mmx.fillRect(x+6,y+4,4,4)}
+  else if(i<10&&!S['ch'+(i+1)]){mmx.fillStyle='#e0a84a';mmx.fillRect(x+6,y+4,4,4)}
   if(cur&&ts%700<400){mmx.fillStyle='#fff';mmx.fillRect(x+6,y+8,3,3)}
   if(i==6){mmx.fillStyle='#ff9a3c';mmx.fillRect(x-2,y+3,2,6)}if(S.vis[i]){mmx.fillStyle=S.lights[i]?'#e8f2f7':'#3a3f46';mmx.fillRect(x+2,y+8,3,2)}});
  mmx.fillStyle='#7d8d9a';mmx.font='7px monospace';mmx.fillText(String(ROOMS[S.room].n).replace(/^\d+\. /,'').slice(0,12),3,58)}
@@ -818,7 +857,7 @@ function sabotage(){const o=[
  ()=>{S.food=Math.max(0,S.food-25);return 'Tiraste las raciones por la esclusa (-25 de comida).'},
  ()=>{S.dark=S.t+30;return 'Cortaste los plomos: apagón en la base durante 30 s.'}];
  let m=o[Math.random()*o.length|0]();
- if(!CFG.persistRepairs){const rp=[1,2,3].filter(n=>S['ch'+n]);if(rp.length){const n=rp[Math.random()*rp.length|0];S['ch'+n]=false;S.B[n]=FRESH(n);mapKey='';m='Desconfiguraste '+CH[n].short+'. Reaparece la llave inglesa.'}}
+ const rp=[1,2,3,4,5,6,7,8,9,10].filter(n=>S['ch'+n]);if(rp.length){const n=rp[Math.random()*rp.length|0];S['ch'+n]=false;S.B[n]=FRESH(n);mapKey='';m='Desconfiguraste '+CH[n].short+'. Reaparece la llave inglesa.'}
  note('ev','Sabotaje (tuyo): '+m);hud();toast('Sabotaje: '+m)}
 function drawPl(ts){
  const TL=OUT&&S.ch11?'#6ad9ff':'#e0a84a',mv=pl.mv,f=mv?(pl.t*10|0)%4:0,st=f==1||f==3,b=mv?(st?-1:0):(Math.sin(ts/450)>.5?-1:0),d=pl.d,jt=ep?(Math.random()*3|0)-1:0;
@@ -857,6 +896,13 @@ function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAni
   drawPl(ts);drawAna(ts);
  /* oscuridad */
  const cn=r+1,crep=cn?S['ch'+cn]:true,rep=S.lights[r],flk=!rep&&fl,lamps=[40,100,160,280];
+ /* rótulo de la sala grabado en la pared */
+ {const lab=ROOMS[r].n.replace(/^\d+\.\s*/,'').split(' / ')[0];
+  cx.font='7px "Courier New",monospace';cx.textBaseline='middle';cx.textAlign='center';
+  const tw=Math.min(230,cx.measureText(lab).width+12)|0,tx=(W-tw)/2|0;
+  R_('#0b1218',tx,2,tw,11);R_('#25333f',tx,2,tw,1);R_('#25333f',tx,12,tw,1);
+  cx.fillStyle=rep?'#93a9b8':'#66798c';cx.fillText(lab,W/2,8,tw-6);
+  cx.textAlign='left';cx.textBaseline='alphabetic'}
  kx.globalCompositeOperation='source-over';kx.clearRect(0,0,W,H);
  let a=rep?.4:.88;if(ni)a+=.12;if(flk)a-=.25;if(S.dark>S.t)a=.94;
  kx.fillStyle='rgba(3,6,10,'+Math.min(.94,a)+')';kx.fillRect(0,0,W,H);
@@ -868,10 +914,10 @@ function render(ts){if(OUT){zone=='cave'?renderCave(ts):renderOut(ts);requestAni
  if(r==1){R_('#05080b',52,20,16,10);R_(S.ch2?'#9b8cff':'#2a2440',58,22,4,6);R_('#9b8cff',56,28,8,1);
   for(const mx of [88,112,248,272]){R_('#05080b',mx,18,20,12);R_(S.ch2?(ts%900<450?'#4fc3d9':'#2f8fa3'):(fl?'#4a1a1a':'#0b1014'),mx+2,20,16,8)}}
  if(r==2)for(const c0 of [40,256]){R_('#05080b',c0+2,18,20,14);cx.fillStyle=S.ch3?'#e0a84a':'rgba(224,168,74,'+(Math.random()*.9+.1).toFixed(2)+')';cx.fillRect(c0+4,20,16,10)}
- const bob=Math.sin(ts/300)*2,av=cn&&avail(cn);
+ const bob=Math.sin(ts/300)*2;
  R_('#33424f',178,16,12,18);R_(rep?'#5fd08a':(fl?'#e5574f':'#4a1a1a'),180,19,8,3);R_('#0a0e13',180,25,8,6);if(!rep)wrench(178,3+bob,'#e0a84a');
  {const si=SALV[r];if(si>=0&&(S.sv[r]===undefined||S.t-S.sv[r]>=240)){const q=PR[r][si];R_((ts/300|0)%2?'#ffe28a':'#fff',q[0]+q[2]/2|0,q[1]-3,2,2)}}
- if(cn&&av&&!S['ch'+cn])wrench(156,2+bob,'#e0a84a');else if(cn&&!av)wrench(156,2+bob,'#56677a');if(r==5&&!S.ch11)wrench(62,30+bob,S.ch3&&S.sm>=2?'#6ad9ff':'#56677a');
+ if(cn&&!S['ch'+cn])wrench(156,2+bob,'#e0a84a');if(r==5&&!S.ch11)wrench(62,30+bob,S.ch3&&S.sm>=2?'#6ad9ff':'#56677a');
  requestAnimationFrame(loop)}
 let last=0,pz=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;step(dt);const t2=paused?(pz||ts):ts;if(!paused)pz=ts;render(t2);drawMM(t2)}
 
